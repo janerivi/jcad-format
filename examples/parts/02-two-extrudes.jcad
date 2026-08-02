@@ -1,0 +1,331 @@
+{
+  "$schema": "https://schema.prospercad.dev/jcad-part/v0.1.json",
+  "format": "jcad",
+  "version": "0.1",
+  "id": "part_two_extrudes",
+  "description": "JCAD v0.1 example: two independent constrained rectangle sketches become two new-body extrusions.",
+  "units": {
+    "length": "mm",
+    "angle": "deg"
+  },
+  "parameters": {
+    "base_width": {
+      "value": 60,
+      "unit": "mm"
+    },
+    "base_height": {
+      "value": 35,
+      "unit": "mm"
+    },
+    "base_depth": {
+      "value": 6,
+      "unit": "mm"
+    },
+    "boss_width": {
+      "value": 18,
+      "unit": "mm"
+    },
+    "boss_height": {
+      "value": 12,
+      "unit": "mm"
+    },
+    "boss_depth": {
+      "value": 4,
+      "unit": "mm"
+    }
+  },
+  "sketches": [
+    {
+      "id": "sk_base",
+      "plane": "XY",
+      "entities": [
+        {
+          "id": "b_p0",
+          "type": "point",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "b_p1",
+          "type": "point",
+          "x": 60,
+          "y": 0
+        },
+        {
+          "id": "b_p2",
+          "type": "point",
+          "x": 60,
+          "y": 35
+        },
+        {
+          "id": "b_p3",
+          "type": "point",
+          "x": 0,
+          "y": 35
+        },
+        {
+          "id": "b_bottom",
+          "type": "line",
+          "p0": "b_p0",
+          "p1": "b_p1"
+        },
+        {
+          "id": "b_right",
+          "type": "line",
+          "p0": "b_p1",
+          "p1": "b_p2"
+        },
+        {
+          "id": "b_top",
+          "type": "line",
+          "p0": "b_p2",
+          "p1": "b_p3"
+        },
+        {
+          "id": "b_left",
+          "type": "line",
+          "p0": "b_p3",
+          "p1": "b_p0"
+        }
+      ],
+      "constraints": [
+        {
+          "type": "fixed",
+          "point": "b_p0"
+        },
+        {
+          "type": "horizontal",
+          "line": "b_bottom"
+        },
+        {
+          "type": "horizontal",
+          "line": "b_top"
+        },
+        {
+          "type": "vertical",
+          "line": "b_left"
+        },
+        {
+          "type": "vertical",
+          "line": "b_right"
+        },
+        {
+          "type": "distance",
+          "a": "b_p0",
+          "b": "b_p1",
+          "d": {
+            "param": "base_width"
+          }
+        },
+        {
+          "type": "distance",
+          "a": "b_p0",
+          "b": "b_p3",
+          "d": {
+            "param": "base_height"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sk_boss",
+      "plane": "XY",
+      "entities": [
+        {
+          "id": "r_p0",
+          "type": "point",
+          "x": 8,
+          "y": 7
+        },
+        {
+          "id": "r_p1",
+          "type": "point",
+          "x": 26,
+          "y": 7
+        },
+        {
+          "id": "r_p2",
+          "type": "point",
+          "x": 26,
+          "y": 19
+        },
+        {
+          "id": "r_p3",
+          "type": "point",
+          "x": 8,
+          "y": 19
+        },
+        {
+          "id": "r_bottom",
+          "type": "line",
+          "p0": "r_p0",
+          "p1": "r_p1"
+        },
+        {
+          "id": "r_right",
+          "type": "line",
+          "p0": "r_p1",
+          "p1": "r_p2"
+        },
+        {
+          "id": "r_top",
+          "type": "line",
+          "p0": "r_p2",
+          "p1": "r_p3"
+        },
+        {
+          "id": "r_left",
+          "type": "line",
+          "p0": "r_p3",
+          "p1": "r_p0"
+        }
+      ],
+      "constraints": [
+        {
+          "type": "fixed",
+          "point": "r_p0"
+        },
+        {
+          "type": "horizontal",
+          "line": "r_bottom"
+        },
+        {
+          "type": "horizontal",
+          "line": "r_top"
+        },
+        {
+          "type": "vertical",
+          "line": "r_left"
+        },
+        {
+          "type": "vertical",
+          "line": "r_right"
+        },
+        {
+          "type": "distance",
+          "a": "r_p0",
+          "b": "r_p1",
+          "d": {
+            "param": "boss_width"
+          }
+        },
+        {
+          "type": "distance",
+          "a": "r_p0",
+          "b": "r_p3",
+          "d": {
+            "param": "boss_height"
+          }
+        }
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "feat_base_extrude",
+      "type": "extrude",
+      "sketch": "sk_base",
+      "profile": {
+        "kind": "closed_loop",
+        "edges": ["b_bottom", "b_right", "b_top", "b_left"]
+      },
+      "distance": {
+        "param": "base_depth"
+      },
+      "operation": "new_body",
+      "direction": "positive",
+      "resultBody": "body_base",
+      "topology": {
+        "faces": [
+          {
+            "id": "face_base_start",
+            "name": "Base Start Face",
+            "role": "start_cap"
+          },
+          {
+            "id": "face_base_end",
+            "name": "Base End Face",
+            "role": "end_cap"
+          },
+          {
+            "id": "face_base_bottom",
+            "name": "Base Bottom Side Face",
+            "role": "side",
+            "profileEdge": "b_bottom"
+          },
+          {
+            "id": "face_base_right",
+            "name": "Base Right Side Face",
+            "role": "side",
+            "profileEdge": "b_right"
+          },
+          {
+            "id": "face_base_top",
+            "name": "Base Top Side Face",
+            "role": "side",
+            "profileEdge": "b_top"
+          },
+          {
+            "id": "face_base_left",
+            "name": "Base Left Side Face",
+            "role": "side",
+            "profileEdge": "b_left"
+          }
+        ]
+      }
+    },
+    {
+      "id": "feat_boss_extrude",
+      "type": "extrude",
+      "sketch": "sk_boss",
+      "profile": {
+        "kind": "closed_loop",
+        "edges": ["r_bottom", "r_right", "r_top", "r_left"]
+      },
+      "distance": {
+        "param": "boss_depth"
+      },
+      "operation": "new_body",
+      "direction": "symmetric",
+      "resultBody": "body_boss",
+      "topology": {
+        "faces": [
+          {
+            "id": "face_boss_start",
+            "name": "Boss Start Face",
+            "role": "start_cap"
+          },
+          {
+            "id": "face_boss_end",
+            "name": "Boss End Face",
+            "role": "end_cap"
+          },
+          {
+            "id": "face_boss_bottom",
+            "name": "Boss Bottom Side Face",
+            "role": "side",
+            "profileEdge": "r_bottom"
+          },
+          {
+            "id": "face_boss_right",
+            "name": "Boss Right Side Face",
+            "role": "side",
+            "profileEdge": "r_right"
+          },
+          {
+            "id": "face_boss_top",
+            "name": "Boss Top Side Face",
+            "role": "side",
+            "profileEdge": "r_top"
+          },
+          {
+            "id": "face_boss_left",
+            "name": "Boss Left Side Face",
+            "role": "side",
+            "profileEdge": "r_left"
+          }
+        ]
+      }
+    }
+  ]
+}

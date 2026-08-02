@@ -1,0 +1,354 @@
+{
+  "$schema": "https://schema.prospercad.dev/jcad-part/v0.1.json",
+  "format": "jcad",
+  "version": "0.1",
+  "id": "part_circular_boolean_demo",
+  "name": "Circular Boolean Demo",
+  "description": "JCAD part with a rectangular base, one circular cut-through hole, and one circular joined boss.",
+  "units": {
+    "length": "mm",
+    "angle": "deg"
+  },
+  "material": {
+    "system": "UNS",
+    "id": "A96061",
+    "name": "Aluminum 6061-T6",
+    "specification": "ASTM B221",
+    "condition": "T6",
+    "appearance": {
+      "baseColor": "#c7c3b6",
+      "metalness": 0.9,
+      "roughness": 0.34,
+      "opacity": 1
+    }
+  },
+  "parameters": {
+    "plate_width": {
+      "name": "Plate Width",
+      "value": 80,
+      "unit": "mm"
+    },
+    "plate_height": {
+      "name": "Plate Height",
+      "value": 45,
+      "unit": "mm"
+    },
+    "plate_depth": {
+      "name": "Plate Depth",
+      "value": 8,
+      "unit": "mm"
+    },
+    "hole_radius": {
+      "name": "Hole Radius",
+      "value": 5,
+      "unit": "mm"
+    },
+    "boss_radius": {
+      "name": "Boss Radius",
+      "value": 7,
+      "unit": "mm"
+    },
+    "boss_depth": {
+      "name": "Boss Depth",
+      "value": 7,
+      "unit": "mm"
+    }
+  },
+  "sketches": [
+    {
+      "id": "sk_plate",
+      "name": "Plate Sketch",
+      "plane": {
+        "kind": "world",
+        "name": "Base Datum Plane",
+        "plane": "XY"
+      },
+      "entities": [
+        {
+          "id": "plate_p0",
+          "type": "point",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "plate_p1",
+          "type": "point",
+          "x": 80,
+          "y": 0
+        },
+        {
+          "id": "plate_p2",
+          "type": "point",
+          "x": 80,
+          "y": 45
+        },
+        {
+          "id": "plate_p3",
+          "type": "point",
+          "x": 0,
+          "y": 45
+        },
+        {
+          "id": "plate_bottom",
+          "type": "line",
+          "p0": "plate_p0",
+          "p1": "plate_p1"
+        },
+        {
+          "id": "plate_right",
+          "type": "line",
+          "p0": "plate_p1",
+          "p1": "plate_p2"
+        },
+        {
+          "id": "plate_top",
+          "type": "line",
+          "p0": "plate_p2",
+          "p1": "plate_p3"
+        },
+        {
+          "id": "plate_left",
+          "type": "line",
+          "p0": "plate_p3",
+          "p1": "plate_p0"
+        }
+      ],
+      "constraints": [
+        {
+          "type": "fixed",
+          "point": "plate_p0"
+        },
+        {
+          "type": "horizontal",
+          "line": "plate_bottom"
+        },
+        {
+          "type": "horizontal",
+          "line": "plate_top"
+        },
+        {
+          "type": "vertical",
+          "line": "plate_left"
+        },
+        {
+          "type": "vertical",
+          "line": "plate_right"
+        },
+        {
+          "type": "distance",
+          "a": "plate_p0",
+          "b": "plate_p1",
+          "d": {
+            "param": "plate_width"
+          }
+        },
+        {
+          "type": "distance",
+          "a": "plate_p0",
+          "b": "plate_p3",
+          "d": {
+            "param": "plate_height"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sk_hole",
+      "name": "Top Hole Sketch",
+      "plane": {
+        "kind": "face",
+        "name": "Top Face Plane",
+        "feature": "feat_plate_extrude",
+        "body": "body_plate",
+        "face": "face_plate_end",
+        "orientation": "aligned"
+      },
+      "entities": [
+        {
+          "id": "hole_center",
+          "type": "point",
+          "x": -18,
+          "y": 0
+        },
+        {
+          "id": "hole_circle",
+          "type": "circle",
+          "center": "hole_center",
+          "r": {
+            "param": "hole_radius"
+          }
+        }
+      ],
+      "constraints": [
+        {
+          "type": "fixed",
+          "point": "hole_center"
+        },
+        {
+          "type": "radius",
+          "circle": "hole_circle",
+          "r": {
+            "param": "hole_radius"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sk_boss",
+      "name": "Top Round Boss Sketch",
+      "plane": {
+        "kind": "face",
+        "name": "Top Face Plane",
+        "feature": "feat_plate_extrude",
+        "body": "body_plate",
+        "face": "face_plate_end",
+        "orientation": "aligned"
+      },
+      "entities": [
+        {
+          "id": "boss_center",
+          "type": "point",
+          "x": 18,
+          "y": 0
+        },
+        {
+          "id": "boss_circle",
+          "type": "circle",
+          "center": "boss_center",
+          "r": {
+            "param": "boss_radius"
+          }
+        }
+      ],
+      "constraints": [
+        {
+          "type": "fixed",
+          "point": "boss_center"
+        },
+        {
+          "type": "radius",
+          "circle": "boss_circle",
+          "r": {
+            "param": "boss_radius"
+          }
+        }
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "feat_plate_extrude",
+      "name": "Base Plate",
+      "type": "extrude",
+      "sketch": "sk_plate",
+      "profile": {
+        "kind": "closed_loop",
+        "edges": ["plate_bottom", "plate_right", "plate_top", "plate_left"]
+      },
+      "distance": {
+        "param": "plate_depth"
+      },
+      "operation": "new_body",
+      "direction": "positive",
+      "resultBody": "body_plate",
+      "topology": {
+        "faces": [
+          {
+            "id": "face_plate_start",
+            "name": "Plate Start Face",
+            "role": "start_cap"
+          },
+          {
+            "id": "face_plate_end",
+            "name": "Plate End Face",
+            "role": "end_cap"
+          },
+          {
+            "id": "face_plate_bottom",
+            "name": "Plate Bottom Side Face",
+            "role": "side",
+            "profileEdge": "plate_bottom"
+          },
+          {
+            "id": "face_plate_right",
+            "name": "Plate Right Side Face",
+            "role": "side",
+            "profileEdge": "plate_right"
+          },
+          {
+            "id": "face_plate_top",
+            "name": "Plate Top Side Face",
+            "role": "side",
+            "profileEdge": "plate_top"
+          },
+          {
+            "id": "face_plate_left",
+            "name": "Plate Left Side Face",
+            "role": "side",
+            "profileEdge": "plate_left"
+          }
+        ]
+      }
+    },
+    {
+      "id": "feat_hole_cut",
+      "name": "Round Through Hole",
+      "type": "extrude",
+      "sketch": "sk_hole",
+      "profile": {
+        "kind": "circle",
+        "circle": "hole_circle"
+      },
+      "distance": {
+        "param": "plate_depth"
+      },
+      "extent": "through_all",
+      "operation": "cut",
+      "targetBody": "body_plate",
+      "direction": "negative",
+      "resultBody": "body_plate",
+      "dependsOn": ["feat_plate_extrude"],
+      "topology": {
+        "faces": [
+          {
+            "id": "face_hole_wall",
+            "name": "Hole Wall",
+            "role": "cut_wall"
+          }
+        ]
+      }
+    },
+    {
+      "id": "feat_boss_join",
+      "name": "Round Boss",
+      "type": "extrude",
+      "sketch": "sk_boss",
+      "profile": {
+        "kind": "circle",
+        "circle": "boss_circle"
+      },
+      "distance": {
+        "param": "boss_depth"
+      },
+      "operation": "join",
+      "targetBody": "body_plate",
+      "direction": "positive",
+      "resultBody": "body_plate",
+      "dependsOn": ["feat_plate_extrude"],
+      "topology": {
+        "faces": [
+          {
+            "id": "face_boss_end",
+            "name": "Boss End Face",
+            "role": "end_cap"
+          },
+          {
+            "id": "face_boss_side",
+            "name": "Boss Side Face",
+            "role": "side"
+          }
+        ]
+      }
+    }
+  ]
+}

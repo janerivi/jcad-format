@@ -1,0 +1,16 @@
+{
+  "name": "jcad-format-conformance",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Schema conformance checks for the standalone JCAD format.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "npm run validate:examples && npm run check:docs",
+    "validate:examples": "node scripts/validate-examples.mjs",
+    "check:docs": "node scripts/check-docs.mjs"
+  },
+  "devDependencies": {
+    "ajv": "8.20.0"
+  }
+}

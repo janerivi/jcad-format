@@ -1,0 +1,577 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schema.prospercad.dev/jcad-part/v0.1.json",
+  "title": "ProsperCad .jcad analytical part document (v0.1)",
+  "description": "Canonical standalone JSON CAD source format. A .jcad document is sufficient to analytically reconstruct the part model and intentionally excludes derived meshes, thumbnails, kernel handles, viewer state, recovery records, and application-container metadata.",
+  "type": "object",
+  "required": ["format", "version", "id", "units", "sketches", "features"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "format": {
+      "const": "jcad",
+      "description": "\"jcad\" is the canonical standalone analytical JSON CAD format."
+    },
+    "version": {
+      "const": "0.1"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional user-facing part name. References still use the stable id."
+    },
+    "description": {
+      "type": "string"
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "units": {
+      "$ref": "#/$defs/units"
+    },
+    "material": {
+      "$ref": "#/$defs/materialRef",
+      "description": "Optional part-level material reference. UNS is the preferred standards-backed identifier system for metal presets; specification and condition remain separate because a material identifier alone is not a full procurement specification."
+    },
+    "parameters": {
+      "type": "object",
+      "description": "Document-level shared parameters. Dimensional references use the stable map key, while parameter.name can hold a user-facing label such as \"Default Radius\".",
+      "propertyNames": {
+        "minLength": 1
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/parameter"
+      }
+    },
+    "sketches": {
+      "type": "array",
+      "description": "Sketch blocks compatible with pcad-sketch/v0. Document-level parameters are visible to dimensional references inside each sketch.",
+      "items": {
+        "$ref": "https://schema.prospercad.dev/pcad-sketch/v0.json"
+      },
+      "minItems": 1
+    },
+    "features": {
+      "type": "array",
+      "description": "Ordered feature history containing canonical extrude, revolve, fillet, and chamfer records.",
+      "items": {
+        "$ref": "#/$defs/feature"
+      },
+      "minItems": 0
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Namespaced extension payloads preserved by consumers that do not understand them.",
+      "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "units": {
+      "type": "object",
+      "required": ["length", "angle"],
+      "additionalProperties": false,
+      "properties": {
+        "length": {
+          "enum": ["mm", "cm", "m", "in", "ft"]
+        },
+        "angle": {
+          "enum": ["deg", "rad"]
+        }
+      }
+    },
+    "parameter": {
+      "type": "object",
+      "required": ["value"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional user-facing parameter name, e.g. \"Default Radius\". Dimensional references still use the stable map key."
+        },
+        "value": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "expression": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Durable expression source. value remains the last core-resolved value for compatibility and inspection."
+        }
+      }
+    },
+    "materialRef": {
+      "type": "object",
+      "required": ["system", "id"],
+      "additionalProperties": false,
+      "properties": {
+        "system": {
+          "enum": ["UNS", "AA", "EN", "ISO", "ASTM", "SAE", "AISI", "custom"],
+          "description": "Identifier system for the material id. UNS should be used for registered metals and alloys when available."
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stable material identifier within the selected system, e.g. UNS A96061."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional user-facing material label, e.g. Aluminum 6061-T6."
+        },
+        "specification": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional governing material/product specification, e.g. ASTM B221. This is separate from the identifier."
+        },
+        "condition": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional temper, heat treatment, grade condition, or delivery state, e.g. T6 or annealed."
+        },
+        "appearance": {
+          "$ref": "#/$defs/materialAppearance",
+          "description": "Optional viewport appearance hint for clients. It is non-authoritative engineering metadata."
+        }
+      }
+    },
+    "materialAppearance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "baseColor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "metalness": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "roughness": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "numberOrParamRef": {
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "object",
+          "required": ["param"],
+          "additionalProperties": false,
+          "properties": {
+            "param": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["expression"],
+          "additionalProperties": false,
+          "properties": {
+            "expression": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      ]
+    },
+    "feature": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/extrudeFeature"
+        },
+        {
+          "$ref": "#/$defs/revolveFeature"
+        },
+        {
+          "$ref": "#/$defs/filletFeature"
+        },
+        {
+          "$ref": "#/$defs/chamferFeature"
+        }
+      ]
+    },
+    "profile": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/closedLoopProfile"
+        },
+        {
+          "$ref": "#/$defs/circleProfile"
+        }
+      ]
+    },
+    "closedLoopProfile": {
+      "type": "object",
+      "required": ["kind", "edges"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "closed_loop"
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "description": "Ordered sketch line or arc ids that form the profile boundary. Full circles use the circle profile kind."
+        }
+      }
+    },
+    "circleProfile": {
+      "type": "object",
+      "required": ["kind", "circle"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "circle"
+        },
+        "circle": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Sketch circle id used as a circular extrusion profile, suitable for simple holes/cylindrical bosses."
+        }
+      }
+    },
+    "featureIdList": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "featureTopology": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "faces": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/faceTopology"
+          },
+          "uniqueItems": true
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/edgeTopology"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "faceTopology": {
+      "type": "object",
+      "required": ["id"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional user-facing face name for selection trees and sketch-plane prompts."
+        },
+        "role": {
+          "enum": ["start_cap", "end_cap", "side", "cut_wall", "blend", "chamfer", "unknown"],
+          "description": "Producer-local semantic role. Stable ids, not roles, are the durable reference."
+        },
+        "profileEdge": {
+          "type": "string",
+          "minLength": 1,
+          "description": "For side faces, the source profile edge id when one exists."
+        },
+        "predecessorRefs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "description": "Semantic topology references from the immediately preceding body state."
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "role": { "enum": ["blend", "chamfer"] } },
+            "required": ["role"]
+          },
+          "then": {
+            "required": ["predecessorRefs"],
+            "properties": {
+              "predecessorRefs": { "minItems": 1, "maxItems": 1 }
+            }
+          }
+        }
+      ]
+    },
+    "edgeTopology": {
+      "type": "object",
+      "required": ["id", "adjacentFaces"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "enum": ["start", "end", "lateral", "circular_start", "circular_end", "blend", "chamfer", "unknown"],
+          "description": "Producer-local semantic role. Stable ids and lineage, not roles or triangle indices, are the durable reference."
+        },
+        "profileEdge": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Source sketch edge for start/end extrusion edges when one exists."
+        },
+        "profileVertex": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Source sketch vertex for lateral extrusion edges when one exists."
+        },
+        "curveKind": {
+          "enum": ["line", "circle", "arc", "other"],
+          "description": "Analytic curve class used for semantic selection and boundary-loop closure, never a tessellation primitive type."
+        },
+        "adjacentFaces": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "predecessorRefs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "description": "Semantic edge references from the immediately preceding body state."
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "revolveAxis": {
+      "type": "object",
+      "required": ["kind", "line"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "line"
+        },
+        "line": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Construction or profile line in the referenced sketch."
+        }
+      }
+    },
+    "selectionProvenance": {
+      "type": "object",
+      "required": ["mode"],
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": ["individual", "face_boundary", "tangent_chain"],
+          "description": "Individual covers both one-edge and additive multi-edge selection; the ordered edges array is authoritative."
+        },
+        "seedEdge": {
+          "type": "string",
+          "minLength": 1
+        },
+        "adjacentFace": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Face boundary used to disambiguate a full-loop selection."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "mode": { "const": "face_boundary" } },
+            "required": ["mode"]
+          },
+          "then": { "required": ["adjacentFace"] }
+        }
+      ]
+    },
+    "extrudeFeature": {
+      "type": "object",
+      "required": ["id", "type", "sketch", "profile", "distance", "topology"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional user-facing feature name shown in the modelling tree. References still use id."
+        },
+        "type": {
+          "const": "extrude"
+        },
+        "sketch": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Sketch id referenced by this extrusion."
+        },
+        "profile": {
+          "$ref": "#/$defs/profile"
+        },
+        "distance": {
+          "$ref": "#/$defs/numberOrParamRef"
+        },
+        "extent": {
+          "enum": ["distance", "through_all"],
+          "default": "distance",
+          "description": "Distance uses the stored extrusion distance. Through All resolves that distance against the target body during rebuild; distance remains a positive fallback for consumers that cannot resolve target geometry."
+        },
+        "operation": {
+          "enum": ["new_body", "join", "cut", "intersect"],
+          "default": "new_body",
+          "description": "Boolean operation semantics. Current early consumers may only execute new_body, but the format records target-body operations for history-tree workflows."
+        },
+        "targetBody": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Required for join/cut/intersect; references the body modified by this feature."
+        },
+        "direction": {
+          "enum": ["positive", "negative", "symmetric"],
+          "default": "positive"
+        },
+        "resultBody": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dependsOn": {
+          "$ref": "#/$defs/featureIdList",
+          "description": "Optional explicit feature dependencies. Consumers can also infer dependencies from the sketch plane and target body."
+        },
+        "topology": {
+          "$ref": "#/$defs/featureTopology",
+          "description": "Stable topology handles produced by this feature. Face ids here are the intended target for later sketch plane references."
+        }
+      }
+    },
+    "revolveFeature": {
+      "type": "object",
+      "required": ["id", "type", "sketch", "profile", "axis", "extent", "operation", "topology"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "type": { "const": "revolve" },
+        "sketch": { "type": "string", "minLength": 1 },
+        "profile": { "$ref": "#/$defs/profile" },
+        "axis": { "$ref": "#/$defs/revolveAxis" },
+        "angle": { "$ref": "#/$defs/numberOrParamRef" },
+        "extent": { "enum": ["partial", "full"], "default": "partial" },
+        "distribution": { "enum": ["one_sided", "symmetric"], "default": "one_sided" },
+        "reversed": { "type": "boolean", "default": false },
+        "operation": { "enum": ["new_body", "join", "cut", "intersect"], "default": "new_body" },
+        "targetBody": { "type": "string", "minLength": 1 },
+        "resultBody": { "type": "string", "minLength": 1 },
+        "dependsOn": { "$ref": "#/$defs/featureIdList" },
+        "topology": { "$ref": "#/$defs/featureTopology" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "extent": { "const": "partial" } },
+            "required": ["extent"]
+          },
+          "then": { "required": ["angle"] }
+        }
+      ]
+    },
+    "filletFeature": {
+      "type": "object",
+      "required": ["id", "type", "targetBody", "edges", "radius", "dependsOn", "topology"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "type": { "const": "fillet" },
+        "targetBody": { "type": "string", "minLength": 1 },
+        "edges": {
+          "allOf": [
+            { "$ref": "#/$defs/featureIdList" },
+            { "minItems": 1 }
+          ]
+        },
+        "radius": { "$ref": "#/$defs/numberOrParamRef" },
+        "selectionProvenance": { "$ref": "#/$defs/selectionProvenance" },
+        "resultBody": { "type": "string", "minLength": 1 },
+        "dependsOn": { "$ref": "#/$defs/featureIdList" },
+        "topology": { "$ref": "#/$defs/featureTopology" }
+      }
+    },
+    "chamferFeature": {
+      "type": "object",
+      "required": ["id", "type", "targetBody", "edges", "mode", "distance", "dependsOn", "topology"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "type": { "const": "chamfer" },
+        "targetBody": { "type": "string", "minLength": 1 },
+        "edges": {
+          "allOf": [
+            { "$ref": "#/$defs/featureIdList" },
+            { "minItems": 1 }
+          ]
+        },
+        "mode": { "const": "equal_distance" },
+        "distance": { "$ref": "#/$defs/numberOrParamRef" },
+        "selectionProvenance": { "$ref": "#/$defs/selectionProvenance" },
+        "resultBody": { "type": "string", "minLength": 1 },
+        "dependsOn": { "$ref": "#/$defs/featureIdList" },
+        "topology": { "$ref": "#/$defs/featureTopology" }
+      }
+    }
+  }
+}

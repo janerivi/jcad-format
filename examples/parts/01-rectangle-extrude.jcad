@@ -1,0 +1,187 @@
+{
+  "$schema": "https://schema.prospercad.dev/jcad-part/v0.1.json",
+  "format": "jcad",
+  "version": "0.1",
+  "id": "part_rectangle_extrude",
+  "description": "JCAD v0.1 example: document parameters drive a constrained rectangle sketch and a single new-body extrusion feature.",
+  "units": {
+    "length": "mm",
+    "angle": "deg"
+  },
+  "material": {
+    "system": "UNS",
+    "id": "A96061",
+    "name": "Aluminum 6061-T6",
+    "specification": "ASTM B221",
+    "condition": "T6",
+    "appearance": {
+      "baseColor": "#c7c3b6",
+      "metalness": 0.9,
+      "roughness": 0.34,
+      "opacity": 1
+    }
+  },
+  "parameters": {
+    "width": {
+      "value": 40,
+      "unit": "mm"
+    },
+    "height": {
+      "value": 25,
+      "unit": "mm"
+    },
+    "thickness": {
+      "value": 8,
+      "unit": "mm"
+    }
+  },
+  "sketches": [
+    {
+      "id": "sk_profile",
+      "plane": "XY",
+      "entities": [
+        {
+          "id": "p0",
+          "type": "point",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "p1",
+          "type": "point",
+          "x": 40,
+          "y": 0
+        },
+        {
+          "id": "p2",
+          "type": "point",
+          "x": 40,
+          "y": 25
+        },
+        {
+          "id": "p3",
+          "type": "point",
+          "x": 0,
+          "y": 25
+        },
+        {
+          "id": "l_bottom",
+          "type": "line",
+          "p0": "p0",
+          "p1": "p1"
+        },
+        {
+          "id": "l_right",
+          "type": "line",
+          "p0": "p1",
+          "p1": "p2"
+        },
+        {
+          "id": "l_top",
+          "type": "line",
+          "p0": "p2",
+          "p1": "p3"
+        },
+        {
+          "id": "l_left",
+          "type": "line",
+          "p0": "p3",
+          "p1": "p0"
+        }
+      ],
+      "constraints": [
+        {
+          "type": "fixed",
+          "point": "p0"
+        },
+        {
+          "type": "horizontal",
+          "line": "l_bottom"
+        },
+        {
+          "type": "horizontal",
+          "line": "l_top"
+        },
+        {
+          "type": "vertical",
+          "line": "l_left"
+        },
+        {
+          "type": "vertical",
+          "line": "l_right"
+        },
+        {
+          "type": "distance",
+          "a": "p0",
+          "b": "p1",
+          "d": {
+            "param": "width"
+          }
+        },
+        {
+          "type": "distance",
+          "a": "p0",
+          "b": "p3",
+          "d": {
+            "param": "height"
+          }
+        }
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "feat_base_extrude",
+      "type": "extrude",
+      "sketch": "sk_profile",
+      "profile": {
+        "kind": "closed_loop",
+        "edges": ["l_bottom", "l_right", "l_top", "l_left"]
+      },
+      "distance": {
+        "param": "thickness"
+      },
+      "operation": "new_body",
+      "direction": "positive",
+      "resultBody": "body_plate",
+      "topology": {
+        "faces": [
+          {
+            "id": "face_plate_start",
+            "name": "Plate Start Face",
+            "role": "start_cap"
+          },
+          {
+            "id": "face_plate_end",
+            "name": "Plate End Face",
+            "role": "end_cap"
+          },
+          {
+            "id": "face_plate_bottom",
+            "name": "Plate Bottom Side Face",
+            "role": "side",
+            "profileEdge": "l_bottom"
+          },
+          {
+            "id": "face_plate_right",
+            "name": "Plate Right Side Face",
+            "role": "side",
+            "profileEdge": "l_right"
+          },
+          {
+            "id": "face_plate_top",
+            "name": "Plate Top Side Face",
+            "role": "side",
+            "profileEdge": "l_top"
+          },
+          {
+            "id": "face_plate_left",
+            "name": "Plate Left Side Face",
+            "role": "side",
+            "profileEdge": "l_left"
+          }
+        ]
+      }
+    }
+  ]
+}

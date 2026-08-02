@@ -1,0 +1,258 @@
+{
+  "$schema": "https://schema.prospercad.dev/jcad-part/v0.1.json",
+  "format": "jcad",
+  "version": "0.1",
+  "id": "part_face_sketch_cut",
+  "name": "Face Sketch Cut",
+  "description": "History example: a base extrusion declares stable faces, then a second sketch attaches to the top face and drives a circular cut.",
+  "units": {
+    "length": "mm",
+    "angle": "deg"
+  },
+  "parameters": {
+    "base_width": {
+      "name": "Base Width",
+      "value": 70,
+      "unit": "mm"
+    },
+    "base_height": {
+      "name": "Base Height",
+      "value": 42,
+      "unit": "mm"
+    },
+    "plate_depth": {
+      "name": "Plate Depth",
+      "value": 8,
+      "unit": "mm"
+    },
+    "default_radius": {
+      "name": "Default Radius",
+      "value": 6,
+      "unit": "mm"
+    }
+  },
+  "sketches": [
+    {
+      "id": "sk_base",
+      "name": "Base Sketch",
+      "plane": {
+        "kind": "world",
+        "name": "Base Datum Plane",
+        "plane": "XY"
+      },
+      "entities": [
+        {
+          "id": "b_p0",
+          "type": "point",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "b_p1",
+          "type": "point",
+          "x": 70,
+          "y": 0
+        },
+        {
+          "id": "b_p2",
+          "type": "point",
+          "x": 70,
+          "y": 42
+        },
+        {
+          "id": "b_p3",
+          "type": "point",
+          "x": 0,
+          "y": 42
+        },
+        {
+          "id": "b_bottom",
+          "type": "line",
+          "p0": "b_p0",
+          "p1": "b_p1"
+        },
+        {
+          "id": "b_right",
+          "type": "line",
+          "p0": "b_p1",
+          "p1": "b_p2"
+        },
+        {
+          "id": "b_top",
+          "type": "line",
+          "p0": "b_p2",
+          "p1": "b_p3"
+        },
+        {
+          "id": "b_left",
+          "type": "line",
+          "p0": "b_p3",
+          "p1": "b_p0"
+        }
+      ],
+      "constraints": [
+        {
+          "type": "fixed",
+          "point": "b_p0"
+        },
+        {
+          "type": "horizontal",
+          "line": "b_bottom"
+        },
+        {
+          "type": "horizontal",
+          "line": "b_top"
+        },
+        {
+          "type": "vertical",
+          "line": "b_left"
+        },
+        {
+          "type": "vertical",
+          "line": "b_right"
+        },
+        {
+          "type": "distance",
+          "a": "b_p0",
+          "b": "b_p1",
+          "d": {
+            "param": "base_width"
+          }
+        },
+        {
+          "type": "distance",
+          "a": "b_p0",
+          "b": "b_p3",
+          "d": {
+            "param": "base_height"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sk_top_hole",
+      "name": "Top Hole Sketch",
+      "plane": {
+        "kind": "face",
+        "name": "Top Face Plane",
+        "feature": "feat_base_extrude",
+        "body": "body_plate",
+        "face": "face_base_top",
+        "orientation": "aligned"
+      },
+      "entities": [
+        {
+          "id": "hole_center",
+          "type": "point",
+          "x": 35,
+          "y": 21
+        },
+        {
+          "id": "hole_circle",
+          "type": "circle",
+          "center": "hole_center",
+          "r": {
+            "param": "default_radius"
+          }
+        }
+      ],
+      "constraints": [
+        {
+          "type": "fixed",
+          "point": "hole_center"
+        },
+        {
+          "type": "radius",
+          "circle": "hole_circle",
+          "r": {
+            "param": "default_radius"
+          }
+        }
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "feat_base_extrude",
+      "name": "Base Pad",
+      "type": "extrude",
+      "sketch": "sk_base",
+      "profile": {
+        "kind": "closed_loop",
+        "edges": ["b_bottom", "b_right", "b_top", "b_left"]
+      },
+      "distance": {
+        "param": "plate_depth"
+      },
+      "operation": "new_body",
+      "direction": "positive",
+      "resultBody": "body_plate",
+      "topology": {
+        "faces": [
+          {
+            "id": "face_base_bottom",
+            "name": "Bottom Face",
+            "role": "start_cap"
+          },
+          {
+            "id": "face_base_top",
+            "name": "Top Face",
+            "role": "end_cap"
+          },
+          {
+            "id": "face_base_bottom_edge",
+            "name": "Front Side Face",
+            "role": "side",
+            "profileEdge": "b_bottom"
+          },
+          {
+            "id": "face_base_right_edge",
+            "name": "Right Side Face",
+            "role": "side",
+            "profileEdge": "b_right"
+          },
+          {
+            "id": "face_base_top_edge",
+            "name": "Back Side Face",
+            "role": "side",
+            "profileEdge": "b_top"
+          },
+          {
+            "id": "face_base_left_edge",
+            "name": "Left Side Face",
+            "role": "side",
+            "profileEdge": "b_left"
+          }
+        ]
+      }
+    },
+    {
+      "id": "feat_hole_cut",
+      "name": "Default Radius Hole",
+      "type": "extrude",
+      "sketch": "sk_top_hole",
+      "profile": {
+        "kind": "circle",
+        "circle": "hole_circle"
+      },
+      "distance": {
+        "param": "plate_depth"
+      },
+      "extent": "through_all",
+      "operation": "cut",
+      "targetBody": "body_plate",
+      "direction": "negative",
+      "resultBody": "body_plate",
+      "dependsOn": ["feat_base_extrude"],
+      "topology": {
+        "faces": [
+          {
+            "id": "face_hole_wall",
+            "name": "Hole Wall",
+            "role": "cut_wall"
+          }
+        ]
+      }
+    }
+  ]
+}
