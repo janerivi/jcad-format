@@ -1,0 +1,57 @@
+{
+  "name": "@janerivi/jcad-format",
+  "version": "0.1.0-alpha.0",
+  "description": "Typed parsing, validation, and deterministic encoding for JCAD documents.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/janerivi/jcad-format.git",
+    "directory": "packages/typescript"
+  },
+  "homepage": "https://github.com/janerivi/jcad-format#readme",
+  "bugs": {
+    "url": "https://github.com/janerivi/jcad-format/issues"
+  },
+  "keywords": [
+    "cad",
+    "jcad",
+    "json",
+    "parametric-cad"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "dist",
+    "schema",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./schema/jcad-part-v0.1.schema.json": "./schema/jcad-part-v0.1.schema.json",
+    "./schema/jcad-sketch-v0.schema.json": "./schema/jcad-sketch-v0.schema.json"
+  },
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "generate": "node scripts/generate-schemas.mjs",
+    "build": "node scripts/clean.mjs && npm run generate && tsc -p tsconfig.json && node scripts/copy-schemas.mjs",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "ajv": "8.20.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

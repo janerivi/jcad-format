@@ -57,4 +57,4 @@ behavior, add bidirectional fixtures, and keep old readers unchanged.
 Expected result is an honest per-document compatibility decision. Known limitations
 remain visible in user-facing diagnostics and implementation reports.
 
-[Previous: Rebuilding models](06-rebuilding-models.md) | [Next: Conformance checklist](08-conformance-checklist.md)
+[Previous: Rebuilding models](06-rebuilding-models.md) | [Next: Reference helper libraries](08-helper-libraries.md)

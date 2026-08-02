@@ -22,6 +22,11 @@ source document.
 - [`examples/parts/`](examples/parts/): small conforming source documents.
 - [`docs/implementer-guide/`](docs/implementer-guide/): illustrated reader,
   writer, and model-reconstruction guidance.
+- [`packages/typescript/`](packages/typescript/): typed parsing, validation, and
+  deterministic encoding shaped as the future public `@janerivi/jcad-format`
+  npm package.
+- [`crates/jcad-format/`](crates/jcad-format/): typed Rust parsing, validation,
+  and deterministic encoding shaped as the future `jcad-format` crate.
 - [`scripts/validate-examples.mjs`](scripts/validate-examples.mjs): strict schema
   validation for all checked-in `.jcad` examples.
 
@@ -33,7 +38,16 @@ npm test
 ```
 
 Expected result: every example validates against both registered schemas and all
-relative documentation links and diagram files resolve.
+TypeScript package tests, relative documentation links, and diagram files pass.
+
+Run the Rust helper tests separately:
+
+```bash
+cargo test --workspace --locked
+```
+
+The helper packages are prerelease reference implementations. They are not published
+to npm or crates.io yet.
 
 ## Design principles
 

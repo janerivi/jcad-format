@@ -12,11 +12,11 @@ examples in this repository.
 | Goal | Parse, validate, preserve, write, and analytically rebuild JCAD v0.1 models |
 | Prerequisites | JSON Schema Draft 2020-12, JSON, and basic parametric CAD concepts |
 | Component versions | JCAD part `0.1`; embedded sketch block `v0` |
-| Commands | Run `npm install` and `npm test` from the repository root |
-| Expected result | Every checked-in example validates and documentation links resolve |
+| Commands | Run `npm install`, `npm test`, and `cargo test --workspace --locked` from the repository root |
+| Expected result | Every checked-in example validates and round-trips in both helper libraries; documentation links resolve |
 | Failure modes | Invalid JSON, unsupported version, schema errors, broken references, unresolved dimensions, failed sketch solves, or unsupported geometry operations |
 | Known limitations | See [Compatibility and limitations](07-compatibility-and-limitations.md) |
-| Next steps | Begin with [The format contract](01-format-contract.md) and finish with the [conformance checklist](08-conformance-checklist.md) |
+| Next steps | Begin with [The format contract](01-format-contract.md) and finish with the [conformance checklist](09-conformance-checklist.md) |
 
 Authoritative sources:
 
@@ -50,16 +50,19 @@ implementation rebuilds those derivatives from the source.
 5. [Writing and round trips](05-writing-and-round-trips.md)
 6. [Rebuilding models](06-rebuilding-models.md)
 7. [Compatibility and limitations](07-compatibility-and-limitations.md)
-8. [Conformance checklist](08-conformance-checklist.md)
+8. [Reference helper libraries](08-helper-libraries.md)
+9. [Conformance checklist](09-conformance-checklist.md)
 
 ## Quick start
 
 ```bash
 npm install
 npm test
+cargo test --workspace --locked
 ```
 
-The test command registers both schemas locally, validates all complete `.jcad`
-examples, checks every relative documentation link, and verifies diagram assets.
+These commands register both schemas locally, validate all complete `.jcad` examples,
+exercise both helper implementations, check every relative documentation link, and
+verify diagram assets.
 
 [Next: The format contract](01-format-contract.md)

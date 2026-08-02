@@ -5,8 +5,13 @@
   "description": "Schema conformance checks for the standalone JCAD format.",
   "type": "module",
   "license": "MIT",
+  "workspaces": [
+    "packages/typescript"
+  ],
   "scripts": {
-    "test": "npm run validate:examples && npm run check:docs",
+    "build": "npm run build --workspace @janerivi/jcad-format",
+    "test": "npm run validate:examples && npm run test:typescript && npm run check:docs",
+    "test:typescript": "npm test --workspace @janerivi/jcad-format",
     "validate:examples": "node scripts/validate-examples.mjs",
     "check:docs": "node scripts/check-docs.mjs"
   },

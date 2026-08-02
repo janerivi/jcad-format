@@ -1,0 +1,413 @@
+import { Ajv2020, type ErrorObject } from "ajv/dist/2020.js";
+
+import { JCAD_PART_SCHEMA, JCAD_SKETCH_SCHEMA } from "./generated-schemas.js";
+import type {
+  JcadConstraint,
+  JcadDocument,
+  JcadEntity,
+  JcadFeature,
+  JcadNumber,
+  JcadSketch,
+} from "./types.js";
+
+export type JcadValidationStage = "syntax" | "schema" | "reference" | "encoding";
+
+export interface JcadValidationIssue {
+  stage: JcadValidationStage;
+  code: string;
+  path: string;
+  message: string;
+  relatedIds?: string[];
+}
+
+export interface JcadValidationResult {
+  valid: boolean;
+  issues: JcadValidationIssue[];
+}
+
+export interface JcadValidationOptions {
+  references?: boolean;
+}
+
+export class JcadError extends Error {
+  readonly issues: readonly JcadValidationIssue[];
+
+  constructor(message: string, issues: readonly JcadValidationIssue[], options?: ErrorOptions) {
+    super(message, options);
+    this.name = "JcadError";
+    this.issues = issues;
+  }
+}
+
+const ajv = new Ajv2020({
+  allErrors: true,
+  strict: true,
+  strictRequired: false,
+  strictTypes: false,
+});
+
+ajv.addSchema(JCAD_SKETCH_SCHEMA as object, JCAD_SKETCH_SCHEMA.$id);
+const validateSchema = ajv.compile(JCAD_PART_SCHEMA as object);
+
+export function validateJcadSchema(value: unknown): JcadValidationResult {
+  const valid = validateSchema(value);
+  return valid
+    ? { valid: true, issues: [] }
+    : { valid: false, issues: (validateSchema.errors ?? []).map(schemaIssue) };
+}
+
+export function validateJcadReferences(document: JcadDocument): JcadValidationResult {
+  const issues: JcadValidationIssue[] = [];
+  const documentParameters = new Set(Object.keys(document.parameters ?? {}));
+  const sketches = new Map<string, { sketch: JcadSketch; index: number; entities: Map<string, JcadEntity> }>();
+
+  for (const [sketchIndex, sketch] of document.sketches.entries()) {
+    const sketchPath = `/sketches/${sketchIndex}`;
+    if (sketches.has(sketch.id)) {
+      addIssue(issues, "duplicate_id", `${sketchPath}/id`, `Duplicate sketch id ${quoted(sketch.id)}.`, [sketch.id]);
+    }
+
+    const entities = new Map<string, JcadEntity>();
+    for (const [entityIndex, entity] of sketch.entities.entries()) {
+      const path = `${sketchPath}/entities/${entityIndex}`;
+      if (entities.has(entity.id)) {
+        addIssue(issues, "duplicate_id", `${path}/id`, `Duplicate entity id ${quoted(entity.id)} in sketch ${quoted(sketch.id)}.`, [sketch.id, entity.id]);
+      } else {
+        entities.set(entity.id, entity);
+      }
+    }
+
+    sketches.set(sketch.id, { sketch, index: sketchIndex, entities });
+    validateSketchReferences(sketch, sketchPath, entities, documentParameters, issues);
+  }
+
+  validateFeatureHistory(document, sketches, documentParameters, issues);
+  return { valid: issues.length === 0, issues };
+}
+
+export function validateJcad(value: unknown, options: JcadValidationOptions = {}): JcadValidationResult {
+  const schema = validateJcadSchema(value);
+  if (!schema.valid || options.references === false) {
+    return schema;
+  }
+  return validateJcadReferences(value as JcadDocument);
+}
+
+export function assertValidJcad(value: unknown, options: JcadValidationOptions = {}): JcadDocument {
+  const result = validateJcad(value, options);
+  if (!result.valid) {
+    throw new JcadError("Invalid JCAD document.", result.issues);
+  }
+  return value as JcadDocument;
+}
+
+function validateSketchReferences(
+  sketch: JcadSketch,
+  sketchPath: string,
+  entities: Map<string, JcadEntity>,
+  documentParameters: Set<string>,
+  issues: JcadValidationIssue[],
+): void {
+  for (const parameter of Object.keys(sketch.parameters ?? {})) {
+    if (documentParameters.has(parameter)) {
+      addIssue(
+        issues,
+        "parameter_shadowing",
+        `${sketchPath}/parameters/${escapePointer(parameter)}`,
+        `Sketch parameter ${quoted(parameter)} shadows a document parameter.`,
+        [sketch.id, parameter],
+      );
+    }
+  }
+  const parameters = new Set([...documentParameters, ...Object.keys(sketch.parameters ?? {})]);
+  if (typeof sketch.plane !== "string" && sketch.plane.offset !== undefined) {
+    validateNumberRef(sketch.plane.offset, `${sketchPath}/plane/offset`, parameters, issues);
+  }
+
+  for (const [index, entity] of sketch.entities.entries()) {
+    const path = `${sketchPath}/entities/${index}`;
+    if (entity.type === "line") {
+      requireEntity(entity.p0, "point", `${path}/p0`, entities, issues);
+      requireEntity(entity.p1, "point", `${path}/p1`, entities, issues);
+    } else if (entity.type === "circle") {
+      requireEntity(entity.center, "point", `${path}/center`, entities, issues);
+      validateNumberRef(entity.r, `${path}/r`, parameters, issues);
+    } else if (entity.type === "arc") {
+      requireEntity(entity.center, "point", `${path}/center`, entities, issues);
+      validateNumberRef(entity.r, `${path}/r`, parameters, issues);
+      validateNumberRef(entity.a0, `${path}/a0`, parameters, issues);
+      validateNumberRef(entity.a1, `${path}/a1`, parameters, issues);
+    }
+  }
+
+  for (const [index, constraint] of sketch.constraints.entries()) {
+    validateConstraint(constraint, `${sketchPath}/constraints/${index}`, entities, parameters, issues);
+  }
+}
+
+function validateConstraint(
+  constraint: JcadConstraint,
+  path: string,
+  entities: Map<string, JcadEntity>,
+  parameters: Set<string>,
+  issues: JcadValidationIssue[],
+): void {
+  switch (constraint.type) {
+    case "coincident":
+    case "distance":
+      requireEntity(constraint.a, "point", `${path}/a`, entities, issues);
+      requireEntity(constraint.b, "point", `${path}/b`, entities, issues);
+      if (constraint.type === "distance") validateNumberRef(constraint.d, `${path}/d`, parameters, issues);
+      break;
+    case "fixed":
+      requireEntity(constraint.point, "point", `${path}/point`, entities, issues);
+      break;
+    case "horizontal":
+    case "vertical":
+      requireEntity(constraint.line, "line", `${path}/line`, entities, issues);
+      break;
+    case "radius":
+      requireEntity(constraint.circle, ["circle", "arc"], `${path}/circle`, entities, issues);
+      validateNumberRef(constraint.r, `${path}/r`, parameters, issues);
+      break;
+    case "diameter":
+      requireEntity(constraint.circle, ["circle", "arc"], `${path}/circle`, entities, issues);
+      validateNumberRef(constraint.d, `${path}/d`, parameters, issues);
+      break;
+    case "parallel":
+    case "perpendicular":
+    case "line_coincident":
+    case "equal_length":
+      requireEntity(constraint.a, "line", `${path}/a`, entities, issues);
+      requireEntity(constraint.b, "line", `${path}/b`, entities, issues);
+      break;
+    case "angle":
+      requireEntity(constraint.a, "line", `${path}/a`, entities, issues);
+      requireEntity(constraint.b, "line", `${path}/b`, entities, issues);
+      validateNumberRef(constraint.deg, `${path}/deg`, parameters, issues);
+      break;
+    case "point_on_line":
+    case "midpoint":
+      requireEntity(constraint.point, "point", `${path}/point`, entities, issues);
+      requireEntity(constraint.line, "line", `${path}/line`, entities, issues);
+      break;
+    case "point_line_distance":
+      requireEntity(constraint.point, "point", `${path}/point`, entities, issues);
+      requireEntity(constraint.line, "line", `${path}/line`, entities, issues);
+      validateNumberRef(constraint.d, `${path}/d`, parameters, issues);
+      break;
+    case "equal_radius":
+    case "concentric":
+      requireEntity(constraint.a, ["circle", "arc"], `${path}/a`, entities, issues);
+      requireEntity(constraint.b, ["circle", "arc"], `${path}/b`, entities, issues);
+      break;
+    case "point_on_circle":
+      requireEntity(constraint.point, "point", `${path}/point`, entities, issues);
+      requireEntity(constraint.circle, ["circle", "arc"], `${path}/circle`, entities, issues);
+      break;
+  }
+}
+
+function validateFeatureHistory(
+  document: JcadDocument,
+  sketches: Map<string, { sketch: JcadSketch; index: number; entities: Map<string, JcadEntity> }>,
+  documentParameters: Set<string>,
+  issues: JcadValidationIssue[],
+): void {
+  const featureIds = new Set<string>();
+  const bodies = new Set<string>();
+  const faces = new Map<string, { feature: string; body?: string }>();
+  const edges = new Map<string, { feature: string; body?: string }>();
+
+  for (const [featureIndex, feature] of document.features.entries()) {
+    const path = `/features/${featureIndex}`;
+    if (featureIds.has(feature.id)) {
+      addIssue(issues, "duplicate_id", `${path}/id`, `Duplicate feature id ${quoted(feature.id)}.`, [feature.id]);
+    }
+
+    for (const [dependencyIndex, dependency] of (feature.dependsOn ?? []).entries()) {
+      if (!featureIds.has(dependency)) {
+        addIssue(issues, "forward_feature_reference", `${path}/dependsOn/${dependencyIndex}`, `Feature dependency ${quoted(dependency)} must refer to an earlier feature.`, [feature.id, dependency]);
+      }
+    }
+
+    const sketchRecord = "sketch" in feature ? sketches.get(feature.sketch) : undefined;
+    if ("sketch" in feature && sketchRecord === undefined) {
+      addIssue(issues, "missing_sketch", `${path}/sketch`, `Unknown sketch id ${quoted(feature.sketch)}.`, [feature.sketch]);
+    }
+    if (sketchRecord !== undefined && (feature.type === "extrude" || feature.type === "revolve")) {
+      validateProfile(feature, path, sketchRecord.entities, issues);
+      validateFacePlaneHistory(sketchRecord.sketch, `${path}/sketch`, featureIds, bodies, faces, issues);
+    }
+
+    if (feature.type === "extrude") {
+      validateNumberRef(feature.distance, `${path}/distance`, documentParameters, issues);
+    } else if (feature.type === "revolve") {
+      if (feature.angle !== undefined) validateNumberRef(feature.angle, `${path}/angle`, documentParameters, issues);
+      if (sketchRecord !== undefined) requireEntity(feature.axis.line, "line", `${path}/axis/line`, sketchRecord.entities, issues);
+    } else if (feature.type === "fillet") {
+      validateNumberRef(feature.radius, `${path}/radius`, documentParameters, issues);
+      validateSelectedEdges(feature, path, edges, faces, issues);
+    } else {
+      validateNumberRef(feature.distance, `${path}/distance`, documentParameters, issues);
+      validateSelectedEdges(feature, path, edges, faces, issues);
+    }
+
+    const operation = "operation" in feature ? (feature.operation ?? "new_body") : undefined;
+    const targetBody = "targetBody" in feature ? feature.targetBody : undefined;
+    if (operation !== undefined && operation !== "new_body" && targetBody === undefined) {
+      addIssue(issues, "missing_target_body", `${path}/targetBody`, `${operation} requires targetBody.`, [feature.id]);
+    }
+    if (targetBody !== undefined && !bodies.has(targetBody)) {
+      addIssue(issues, "missing_body", `${path}/targetBody`, `Target body ${quoted(targetBody)} is not available before this feature.`, [feature.id, targetBody]);
+    }
+
+    const outputBody = feature.resultBody ?? targetBody;
+    if (operation === "new_body" && outputBody !== undefined && bodies.has(outputBody)) {
+      addIssue(issues, "duplicate_body", `${path}/resultBody`, `New-body feature reuses existing body id ${quoted(outputBody)}.`, [feature.id, outputBody]);
+    }
+
+    const currentFaces = new Set<string>();
+    for (const [faceIndex, face] of (feature.topology.faces ?? []).entries()) {
+      const facePath = `${path}/topology/faces/${faceIndex}`;
+      if (faces.has(face.id) || currentFaces.has(face.id)) {
+        addIssue(issues, "duplicate_id", `${facePath}/id`, `Duplicate topology face id ${quoted(face.id)}.`, [feature.id, face.id]);
+      }
+      currentFaces.add(face.id);
+      for (const [referenceIndex, reference] of (face.predecessorRefs ?? []).entries()) {
+        if (!faces.has(reference)) {
+          addIssue(issues, "missing_predecessor", `${facePath}/predecessorRefs/${referenceIndex}`, `Unknown predecessor face ${quoted(reference)}.`, [feature.id, reference]);
+        }
+      }
+      if (face.profileEdge !== undefined && sketchRecord !== undefined) {
+        requireEntity(face.profileEdge, ["line", "arc"], `${facePath}/profileEdge`, sketchRecord.entities, issues);
+      }
+    }
+
+    for (const [edgeIndex, edge] of (feature.topology.edges ?? []).entries()) {
+      const edgePath = `${path}/topology/edges/${edgeIndex}`;
+      if (edges.has(edge.id)) {
+        addIssue(issues, "duplicate_id", `${edgePath}/id`, `Duplicate topology edge id ${quoted(edge.id)}.`, [feature.id, edge.id]);
+      }
+      for (const [faceIndex, face] of edge.adjacentFaces.entries()) {
+        if (!faces.has(face) && !currentFaces.has(face)) {
+          addIssue(issues, "missing_adjacent_face", `${edgePath}/adjacentFaces/${faceIndex}`, `Unknown adjacent face ${quoted(face)}.`, [feature.id, edge.id, face]);
+        }
+      }
+      for (const [referenceIndex, reference] of (edge.predecessorRefs ?? []).entries()) {
+        if (!edges.has(reference)) {
+          addIssue(issues, "missing_predecessor", `${edgePath}/predecessorRefs/${referenceIndex}`, `Unknown predecessor edge ${quoted(reference)}.`, [feature.id, reference]);
+        }
+      }
+      if (sketchRecord !== undefined && edge.profileEdge !== undefined) {
+        requireEntity(edge.profileEdge, ["line", "arc"], `${edgePath}/profileEdge`, sketchRecord.entities, issues);
+      }
+      if (sketchRecord !== undefined && edge.profileVertex !== undefined) {
+        requireEntity(edge.profileVertex, "point", `${edgePath}/profileVertex`, sketchRecord.entities, issues);
+      }
+      edges.set(edge.id, { feature: feature.id, ...(outputBody === undefined ? {} : { body: outputBody }) });
+    }
+
+    for (const face of feature.topology.faces ?? []) {
+      faces.set(face.id, { feature: feature.id, ...(outputBody === undefined ? {} : { body: outputBody }) });
+    }
+    if (outputBody !== undefined) bodies.add(outputBody);
+    featureIds.add(feature.id);
+  }
+}
+
+function validateProfile(feature: Extract<JcadFeature, { type: "extrude" | "revolve" }>, path: string, entities: Map<string, JcadEntity>, issues: JcadValidationIssue[]): void {
+  if (feature.profile.kind === "circle") {
+    requireEntity(feature.profile.circle, "circle", `${path}/profile/circle`, entities, issues);
+    return;
+  }
+  for (const [index, edge] of feature.profile.edges.entries()) {
+    requireEntity(edge, ["line", "arc"], `${path}/profile/edges/${index}`, entities, issues);
+  }
+}
+
+function validateFacePlaneHistory(
+  sketch: JcadSketch,
+  path: string,
+  featureIds: Set<string>,
+  bodies: Set<string>,
+  faces: Map<string, { feature: string; body?: string }>,
+  issues: JcadValidationIssue[],
+): void {
+  if (typeof sketch.plane === "string" || sketch.plane.kind !== "face") return;
+  const plane = sketch.plane;
+  if (!featureIds.has(plane.feature)) {
+    addIssue(issues, "forward_plane_reference", path, `Sketch plane feature ${quoted(plane.feature)} must precede the feature using this sketch.`, [sketch.id, plane.feature]);
+  }
+  if (!bodies.has(plane.body)) {
+    addIssue(issues, "missing_body", path, `Sketch plane body ${quoted(plane.body)} is not available at this history point.`, [sketch.id, plane.body]);
+  }
+  const face = faces.get(plane.face);
+  if (face === undefined || face.feature !== plane.feature || (face.body !== undefined && face.body !== plane.body)) {
+    addIssue(issues, "missing_face", path, `Sketch plane face ${quoted(plane.face)} does not match the declared feature and body.`, [sketch.id, plane.feature, plane.body, plane.face]);
+  }
+}
+
+function validateSelectedEdges(
+  feature: Extract<JcadFeature, { type: "fillet" | "chamfer" }>,
+  path: string,
+  edges: Map<string, { feature: string; body?: string }>,
+  faces: Map<string, { feature: string; body?: string }>,
+  issues: JcadValidationIssue[],
+): void {
+  for (const [index, edge] of feature.edges.entries()) {
+    if (!edges.has(edge)) {
+      addIssue(issues, "missing_edge", `${path}/edges/${index}`, `Unknown target edge ${quoted(edge)}.`, [feature.id, edge]);
+    }
+  }
+  const provenance = feature.selectionProvenance;
+  if (provenance?.seedEdge !== undefined && !edges.has(provenance.seedEdge)) {
+    addIssue(issues, "missing_edge", `${path}/selectionProvenance/seedEdge`, `Unknown seed edge ${quoted(provenance.seedEdge)}.`, [feature.id, provenance.seedEdge]);
+  }
+  if (provenance?.adjacentFace !== undefined && !faces.has(provenance.adjacentFace)) {
+    addIssue(issues, "missing_face", `${path}/selectionProvenance/adjacentFace`, `Unknown adjacent face ${quoted(provenance.adjacentFace)}.`, [feature.id, provenance.adjacentFace]);
+  }
+}
+
+function validateNumberRef(value: JcadNumber, path: string, parameters: Set<string>, issues: JcadValidationIssue[]): void {
+  if (typeof value !== "number" && "param" in value && !parameters.has(value.param)) {
+    addIssue(issues, "missing_parameter", path, `Unknown parameter ${quoted(value.param)}.`, [value.param]);
+  }
+}
+
+function requireEntity(
+  id: string,
+  expected: JcadEntity["type"] | JcadEntity["type"][],
+  path: string,
+  entities: Map<string, JcadEntity>,
+  issues: JcadValidationIssue[],
+): void {
+  const entity = entities.get(id);
+  const expectedTypes = Array.isArray(expected) ? expected : [expected];
+  if (entity === undefined) {
+    addIssue(issues, "missing_entity", path, `Unknown entity ${quoted(id)}.`, [id]);
+  } else if (!expectedTypes.includes(entity.type)) {
+    addIssue(issues, "wrong_entity_type", path, `Entity ${quoted(id)} has type ${quoted(entity.type)}; expected ${expectedTypes.map(quoted).join(" or ")}.`, [id]);
+  }
+}
+
+function schemaIssue(error: ErrorObject): JcadValidationIssue {
+  return {
+    stage: "schema",
+    code: error.keyword,
+    path: error.instancePath || "/",
+    message: error.message ?? "Schema validation failed.",
+  };
+}
+
+function addIssue(issues: JcadValidationIssue[], code: string, path: string, message: string, relatedIds?: string[]): void {
+  issues.push({ stage: "reference", code, path, message, ...(relatedIds === undefined ? {} : { relatedIds }) });
+}
+
+function quoted(value: string): string {
+  return JSON.stringify(value);
+}
+
+function escapePointer(value: string): string {
+  return value.replaceAll("~", "~0").replaceAll("/", "~1");
+}

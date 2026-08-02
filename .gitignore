@@ -1,2 +1,6 @@
 node_modules/
 npm-debug.log*
+target/
+packages/typescript/dist/
+packages/typescript/schema/
+packages/typescript/src/generated-schemas.ts

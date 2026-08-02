@@ -64,4 +64,4 @@ known failures. A source-conformance claim must not imply unsupported rebuild be
 
 Next, run this checklist against an independent reader and publish its fixture results.
 
-[Previous: Compatibility and limitations](07-compatibility-and-limitations.md) | [Back to overview](README.md)
+[Previous: Reference helper libraries](08-helper-libraries.md) | [Back to overview](README.md)
