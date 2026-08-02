@@ -125,7 +125,7 @@ fn canonical_encoding_sorts_object_keys_and_preserves_arrays() {
                 "faces": [{
                     "id": "face_round",
                     "role": "blend",
-                    "predecessorRefs": ["face_plate_bottom"]
+                    "predecessorRefs": ["face_plate_bottom", "face_plate_start"]
                 }]
             }
         }),
@@ -147,6 +147,16 @@ fn canonical_encoding_sorts_object_keys_and_preserves_arrays() {
         }),
     ]);
     from_str(&serde_json::to_string(&modified).unwrap()).unwrap();
+
+    let mut missing_lineage = modified;
+    missing_lineage["features"][1]["topology"]["faces"][0]["predecessorRefs"] = json!([]);
+    let error = from_str(&serde_json::to_string(&missing_lineage).unwrap()).unwrap_err();
+    let Error::Validation(issues) = error else {
+        panic!("expected validation error");
+    };
+    assert!(issues
+        .iter()
+        .any(|issue| issue.code == "invalid_predecessor_count"));
 }
 
 fn example_value(name: &str) -> Value {

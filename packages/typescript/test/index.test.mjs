@@ -123,7 +123,7 @@ test("encoding is deterministic and preserves array order", async () => {
           {
             id: "face_round",
             role: "blend",
-            predecessorRefs: ["face_plate_bottom"],
+            predecessorRefs: ["face_plate_bottom", "face_plate_start"],
           },
         ],
       },
@@ -148,6 +148,10 @@ test("encoding is deterministic and preserves array order", async () => {
     },
   );
   assert.equal(validateJcad(modified).valid, true);
+
+  const missingLineage = structuredClone(modified);
+  missingLineage.features[1].topology.faces[0].predecessorRefs = [];
+  assert.equal(validateJcad(missingLineage).valid, false);
 });
 
 async function example(name) {

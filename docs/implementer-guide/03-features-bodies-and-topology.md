@@ -59,8 +59,8 @@ tessellation indices or opaque runtime handles.
 
 Face records require `id` and may include `name`, `role`, `profileEdge`,
 `predecessorRefs`, and `description`. Roles are `start_cap`, `end_cap`, `side`,
-`cut_wall`, `blend`, `chamfer`, and `unknown`. Blend/chamfer faces require one
-predecessor reference.
+`cut_wall`, `blend`, `chamfer`, and `unknown`. Blend/chamfer faces require one or
+more predecessor references so aggregate analytic transitions retain complete lineage.
 
 Edge records require `id` and one or two unique `adjacentFaces`. Optional fields are
 `name`, `role`, `profileEdge`, `profileVertex`, `curveKind`, `predecessorRefs`, and

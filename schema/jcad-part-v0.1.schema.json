@@ -331,7 +331,7 @@
           "then": {
             "required": ["predecessorRefs"],
             "properties": {
-              "predecessorRefs": { "minItems": 1, "maxItems": 1 }
+              "predecessorRefs": { "minItems": 1 }
             }
           }
         }

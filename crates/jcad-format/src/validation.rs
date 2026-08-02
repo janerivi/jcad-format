@@ -864,13 +864,13 @@ fn validate_topology<'a>(
         if matches!(
             face.role,
             Some(crate::FaceRole::Blend | crate::FaceRole::Chamfer)
-        ) && face.predecessor_refs.as_ref().map(Vec::len) != Some(1)
+        ) && !face.predecessor_refs.as_ref().is_some_and(|references| !references.is_empty())
         {
             issue(
                 issues,
                 "invalid_predecessor_count",
                 format!("{face_path}/predecessorRefs"),
-                "Blend and chamfer faces require exactly one predecessor.",
+                "Blend and chamfer faces require at least one predecessor.",
                 &[feature_id, &face.id],
             );
         }
