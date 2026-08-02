@@ -149,6 +149,22 @@ test("encoding is deterministic and preserves array order", async () => {
   );
   assert.equal(validateJcad(modified).valid, true);
 
+  const asymmetric = structuredClone(modified);
+  Object.assign(asymmetric.features.at(-1), {
+    mode: "two_distance",
+    secondDistance: 0.25,
+    referenceFace: "face_plate_start",
+    flip: true,
+  });
+  assert.equal(validateJcad(asymmetric).valid, true);
+  const distanceAngle = structuredClone(asymmetric);
+  distanceAngle.features.at(-1).mode = "distance_angle";
+  distanceAngle.features.at(-1).angle = 45;
+  delete distanceAngle.features.at(-1).secondDistance;
+  assert.equal(validateJcad(distanceAngle).valid, true);
+  distanceAngle.features.at(-1).referenceFace = "face_missing";
+  assert.equal(validateJcad(distanceAngle).issues.some((issue) => issue.code === "missing_face"), true);
+
   const missingLineage = structuredClone(modified);
   missingLineage.features[1].topology.faces[0].predecessorRefs = [];
   assert.equal(validateJcad(missingLineage).valid, false);

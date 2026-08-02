@@ -533,6 +533,7 @@ fn validate_features<'a>(
                 validate_selection(
                     selected_edges,
                     selection_provenance.as_ref(),
+                    target_body,
                     &path,
                     &edges,
                     &faces,
@@ -550,7 +551,11 @@ fn validate_features<'a>(
             Feature::Chamfer {
                 target_body,
                 edges: selected_edges,
+                mode,
                 distance,
+                second_distance,
+                angle,
+                reference_face,
                 selection_provenance,
                 result_body,
                 depends_on,
@@ -563,9 +568,117 @@ fn validate_features<'a>(
                     document_parameters,
                     issues,
                 );
+                match mode {
+                    crate::ChamferMode::EqualDistance => {
+                        if second_distance.is_some() || angle.is_some() || reference_face.is_some()
+                        {
+                            issue(
+                                issues,
+                                "unexpected_chamfer_parameter",
+                                path.clone(),
+                                "Equal-distance chamfer cannot own asymmetric parameters.",
+                                &[feature_id],
+                            );
+                        }
+                    }
+                    crate::ChamferMode::TwoDistance => {
+                        if let Some(value) = second_distance {
+                            validate_number(
+                                value,
+                                &format!("{path}/secondDistance"),
+                                document_parameters,
+                                issues,
+                            );
+                        } else {
+                            issue(
+                                issues,
+                                "missing_second_distance",
+                                format!("{path}/secondDistance"),
+                                "Two-distance chamfer requires secondDistance.",
+                                &[feature_id],
+                            );
+                        }
+                        if reference_face.is_none() {
+                            issue(
+                                issues,
+                                "missing_reference_face",
+                                format!("{path}/referenceFace"),
+                                "Two-distance chamfer requires referenceFace.",
+                                &[feature_id],
+                            );
+                        }
+                        if angle.is_some() {
+                            issue(
+                                issues,
+                                "unexpected_chamfer_parameter",
+                                format!("{path}/angle"),
+                                "Two-distance chamfer cannot own angle.",
+                                &[feature_id],
+                            );
+                        }
+                    }
+                    crate::ChamferMode::DistanceAngle => {
+                        if let Some(value) = angle {
+                            validate_number(
+                                value,
+                                &format!("{path}/angle"),
+                                document_parameters,
+                                issues,
+                            );
+                        } else {
+                            issue(
+                                issues,
+                                "missing_angle",
+                                format!("{path}/angle"),
+                                "Distance-angle chamfer requires angle.",
+                                &[feature_id],
+                            );
+                        }
+                        if reference_face.is_none() {
+                            issue(
+                                issues,
+                                "missing_reference_face",
+                                format!("{path}/referenceFace"),
+                                "Distance-angle chamfer requires referenceFace.",
+                                &[feature_id],
+                            );
+                        }
+                        if second_distance.is_some() {
+                            issue(
+                                issues,
+                                "unexpected_chamfer_parameter",
+                                format!("{path}/secondDistance"),
+                                "Distance-angle chamfer cannot own secondDistance.",
+                                &[feature_id],
+                            );
+                        }
+                    }
+                }
+                if let Some(face) = reference_face {
+                    match faces.get(face.as_str()) {
+                        None => issue(
+                            issues,
+                            "missing_face",
+                            format!("{path}/referenceFace"),
+                            format!("Unknown reference face {face:?}."),
+                            &[feature_id, face],
+                        ),
+                        Some((_, Some(body))) if *body != target_body => issue(
+                            issues,
+                            "face_body_mismatch",
+                            format!("{path}/referenceFace"),
+                            format!(
+                                "Reference face {face:?} does not belong to body {target_body:?}."
+                            ),
+                            &[feature_id, face, target_body],
+                        ),
+                        _ => {}
+                    }
+                }
                 validate_selection(
                     selected_edges,
                     selection_provenance.as_ref(),
+                    target_body,
                     &path,
                     &edges,
                     &faces,
@@ -773,6 +886,7 @@ fn validate_profile_and_plane(
 fn validate_selection(
     selected_edges: &[String],
     provenance: Option<&crate::SelectionProvenance>,
+    target_body: &str,
     path: &str,
     edges: &HashMap<&str, (&str, Option<&str>)>,
     faces: &HashMap<&str, (&str, Option<&str>)>,
@@ -795,14 +909,22 @@ fn validate_selection(
         issues,
     );
     for (index, edge) in selected_edges.iter().enumerate() {
-        if !edges.contains_key(edge.as_str()) {
-            issue(
+        match edges.get(edge.as_str()) {
+            None => issue(
                 issues,
                 "missing_edge",
                 format!("{path}/edges/{index}"),
                 format!("Unknown target edge {edge:?}."),
                 &[feature_id, edge],
-            );
+            ),
+            Some((_, Some(body))) if *body != target_body => issue(
+                issues,
+                "edge_body_mismatch",
+                format!("{path}/edges/{index}"),
+                format!("Target edge {edge:?} does not belong to body {target_body:?}."),
+                &[feature_id, edge, target_body],
+            ),
+            _ => {}
         }
     }
     if let Some(provenance) = provenance {
@@ -816,25 +938,41 @@ fn validate_selection(
             );
         }
         if let Some(seed) = &provenance.seed_edge {
-            if !edges.contains_key(seed.as_str()) {
-                issue(
+            match edges.get(seed.as_str()) {
+                None => issue(
                     issues,
                     "missing_edge",
                     format!("{path}/selectionProvenance/seedEdge"),
                     format!("Unknown seed edge {seed:?}."),
                     &[feature_id, seed],
-                );
+                ),
+                Some((_, Some(body))) if *body != target_body => issue(
+                    issues,
+                    "edge_body_mismatch",
+                    format!("{path}/selectionProvenance/seedEdge"),
+                    format!("Seed edge {seed:?} does not belong to body {target_body:?}."),
+                    &[feature_id, seed, target_body],
+                ),
+                _ => {}
             }
         }
         if let Some(face) = &provenance.adjacent_face {
-            if !faces.contains_key(face.as_str()) {
-                issue(
+            match faces.get(face.as_str()) {
+                None => issue(
                     issues,
                     "missing_face",
                     format!("{path}/selectionProvenance/adjacentFace"),
                     format!("Unknown adjacent face {face:?}."),
                     &[feature_id, face],
-                );
+                ),
+                Some((_, Some(body))) if *body != target_body => issue(
+                    issues,
+                    "face_body_mismatch",
+                    format!("{path}/selectionProvenance/adjacentFace"),
+                    format!("Adjacent face {face:?} does not belong to body {target_body:?}."),
+                    &[feature_id, face, target_body],
+                ),
+                _ => {}
             }
         }
     }
@@ -864,7 +1002,10 @@ fn validate_topology<'a>(
         if matches!(
             face.role,
             Some(crate::FaceRole::Blend | crate::FaceRole::Chamfer)
-        ) && !face.predecessor_refs.as_ref().is_some_and(|references| !references.is_empty())
+        ) && !face
+            .predecessor_refs
+            .as_ref()
+            .is_some_and(|references| !references.is_empty())
         {
             issue(
                 issues,

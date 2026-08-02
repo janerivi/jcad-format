@@ -481,6 +481,22 @@ pub enum Feature {
         mode: ChamferMode,
         distance: NumberValue,
         #[serde(
+            rename = "secondDistance",
+            default,
+            skip_serializing_if = "Option::is_none"
+        )]
+        second_distance: Option<NumberValue>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        angle: Option<NumberValue>,
+        #[serde(
+            rename = "referenceFace",
+            default,
+            skip_serializing_if = "Option::is_none"
+        )]
+        reference_face: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        flip: Option<bool>,
+        #[serde(
             rename = "selectionProvenance",
             default,
             skip_serializing_if = "Option::is_none"
@@ -560,6 +576,8 @@ pub enum RevolveDistribution {
 #[serde(rename_all = "snake_case")]
 pub enum ChamferMode {
     EqualDistance,
+    TwoDistance,
+    DistanceAngle,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

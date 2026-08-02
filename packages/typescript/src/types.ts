@@ -234,8 +234,12 @@ export interface JcadChamferFeature extends JcadFeatureBase {
   type: "chamfer";
   targetBody: string;
   edges: string[];
-  mode: "equal_distance";
+  mode: "equal_distance" | "two_distance" | "distance_angle";
   distance: JcadNumber;
+  secondDistance?: JcadNumber;
+  angle?: JcadNumber;
+  referenceFace?: string;
+  flip?: boolean;
   dependsOn: string[];
   selectionProvenance?: JcadSelectionProvenance;
 }

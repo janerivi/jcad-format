@@ -250,6 +250,8 @@ function validateFeatureHistory(
       validateSelectedEdges(feature, path, edges, faces, issues);
     } else {
       validateNumberRef(feature.distance, `${path}/distance`, documentParameters, issues);
+      if (feature.secondDistance !== undefined) validateNumberRef(feature.secondDistance, `${path}/secondDistance`, documentParameters, issues);
+      if (feature.angle !== undefined) validateNumberRef(feature.angle, `${path}/angle`, documentParameters, issues);
       validateSelectedEdges(feature, path, edges, faces, issues);
     }
 
@@ -356,16 +358,37 @@ function validateSelectedEdges(
   issues: JcadValidationIssue[],
 ): void {
   for (const [index, edge] of feature.edges.entries()) {
-    if (!edges.has(edge)) {
+    const record = edges.get(edge);
+    if (record === undefined) {
       addIssue(issues, "missing_edge", `${path}/edges/${index}`, `Unknown target edge ${quoted(edge)}.`, [feature.id, edge]);
+    } else if (record.body !== undefined && record.body !== feature.targetBody) {
+      addIssue(issues, "edge_body_mismatch", `${path}/edges/${index}`, `Target edge ${quoted(edge)} does not belong to body ${quoted(feature.targetBody)}.`, [feature.id, edge, feature.targetBody]);
     }
   }
   const provenance = feature.selectionProvenance;
-  if (provenance?.seedEdge !== undefined && !edges.has(provenance.seedEdge)) {
-    addIssue(issues, "missing_edge", `${path}/selectionProvenance/seedEdge`, `Unknown seed edge ${quoted(provenance.seedEdge)}.`, [feature.id, provenance.seedEdge]);
+  if (provenance?.seedEdge !== undefined) {
+    const seed = edges.get(provenance.seedEdge);
+    if (seed === undefined) {
+      addIssue(issues, "missing_edge", `${path}/selectionProvenance/seedEdge`, `Unknown seed edge ${quoted(provenance.seedEdge)}.`, [feature.id, provenance.seedEdge]);
+    } else if (seed.body !== undefined && seed.body !== feature.targetBody) {
+      addIssue(issues, "edge_body_mismatch", `${path}/selectionProvenance/seedEdge`, `Seed edge ${quoted(provenance.seedEdge)} does not belong to body ${quoted(feature.targetBody)}.`, [feature.id, provenance.seedEdge, feature.targetBody]);
+    }
   }
-  if (provenance?.adjacentFace !== undefined && !faces.has(provenance.adjacentFace)) {
-    addIssue(issues, "missing_face", `${path}/selectionProvenance/adjacentFace`, `Unknown adjacent face ${quoted(provenance.adjacentFace)}.`, [feature.id, provenance.adjacentFace]);
+  if (provenance?.adjacentFace !== undefined) {
+    const adjacentFace = faces.get(provenance.adjacentFace);
+    if (adjacentFace === undefined) {
+      addIssue(issues, "missing_face", `${path}/selectionProvenance/adjacentFace`, `Unknown adjacent face ${quoted(provenance.adjacentFace)}.`, [feature.id, provenance.adjacentFace]);
+    } else if (adjacentFace.body !== undefined && adjacentFace.body !== feature.targetBody) {
+      addIssue(issues, "face_body_mismatch", `${path}/selectionProvenance/adjacentFace`, `Adjacent face ${quoted(provenance.adjacentFace)} does not belong to body ${quoted(feature.targetBody)}.`, [feature.id, provenance.adjacentFace, feature.targetBody]);
+    }
+  }
+  if (feature.type === "chamfer" && feature.referenceFace !== undefined) {
+    const referenceFace = faces.get(feature.referenceFace);
+    if (referenceFace === undefined) {
+      addIssue(issues, "missing_face", `${path}/referenceFace`, `Unknown reference face ${quoted(feature.referenceFace)}.`, [feature.id, feature.referenceFace]);
+    } else if (referenceFace.body !== undefined && referenceFace.body !== feature.targetBody) {
+      addIssue(issues, "face_body_mismatch", `${path}/referenceFace`, `Reference face ${quoted(feature.referenceFace)} does not belong to body ${quoted(feature.targetBody)}.`, [feature.id, feature.referenceFace, feature.targetBody]);
+    }
   }
 }
 

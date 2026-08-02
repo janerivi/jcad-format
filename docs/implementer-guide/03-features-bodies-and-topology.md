@@ -45,8 +45,15 @@ requires `angle`; `full` does not. Distribution is `one_sided` or `symmetric`, a
 ## Fillet and chamfer
 
 Both modify `targetBody` through a non-empty unique `edges` list and require
-`dependsOn` plus `topology`. Fillet adds `radius`. Chamfer adds
-`mode: "equal_distance"` and `distance`.
+`dependsOn` plus `topology`. Fillet adds `radius`. Chamfer always adds `distance`
+and selects `equal_distance`, `two_distance`, or `distance_angle` mode.
+
+`equal_distance` owns no additional fields. `two_distance` owns `secondDistance`;
+`distance_angle` owns `angle` in the document angle unit. Both asymmetric modes
+require a durable semantic `referenceFace`. Optional `flip` deterministically moves
+first-distance ownership to the other exact face adjacent to each selected edge.
+Consumers must resolve this identity through kernel topology lineage, never through
+tessellation order, triangle normals, or kernel face enumeration.
 
 Optional `selectionProvenance` records `individual`, `face_boundary`, or
 `tangent_chain` selection. Face-boundary mode requires `adjacentFace`. Provenance

@@ -565,13 +565,40 @@
             { "minItems": 1 }
           ]
         },
-        "mode": { "const": "equal_distance" },
+        "mode": { "enum": ["equal_distance", "two_distance", "distance_angle"] },
         "distance": { "$ref": "#/$defs/numberOrParamRef" },
+        "secondDistance": { "$ref": "#/$defs/numberOrParamRef" },
+        "angle": { "$ref": "#/$defs/numberOrParamRef" },
+        "referenceFace": { "type": "string", "minLength": 1 },
+        "flip": { "type": "boolean" },
         "selectionProvenance": { "$ref": "#/$defs/selectionProvenance" },
         "resultBody": { "type": "string", "minLength": 1 },
         "dependsOn": { "$ref": "#/$defs/featureIdList" },
         "topology": { "$ref": "#/$defs/featureTopology" }
-      }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "mode": { "const": "equal_distance" } }, "required": ["mode"] },
+          "then": {
+            "not": {
+              "anyOf": [
+                { "required": ["secondDistance"] },
+                { "required": ["angle"] },
+                { "required": ["referenceFace"] },
+                { "required": ["flip"] }
+              ]
+            }
+          }
+        },
+        {
+          "if": { "properties": { "mode": { "const": "two_distance" } }, "required": ["mode"] },
+          "then": { "required": ["secondDistance", "referenceFace"], "not": { "required": ["angle"] } }
+        },
+        {
+          "if": { "properties": { "mode": { "const": "distance_angle" } }, "required": ["mode"] },
+          "then": { "required": ["angle", "referenceFace"], "not": { "required": ["secondDistance"] } }
+        }
+      ]
     }
   }
 }
