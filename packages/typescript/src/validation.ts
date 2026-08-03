@@ -27,6 +27,7 @@ export interface JcadValidationResult {
 
 export interface JcadValidationOptions {
   references?: boolean;
+  repairableTopology?: boolean;
 }
 
 export class JcadError extends Error {
@@ -56,7 +57,7 @@ export function validateJcadSchema(value: unknown): JcadValidationResult {
     : { valid: false, issues: (validateSchema.errors ?? []).map(schemaIssue) };
 }
 
-export function validateJcadReferences(document: JcadDocument): JcadValidationResult {
+export function validateJcadReferences(document: JcadDocument, options: JcadValidationOptions = {}): JcadValidationResult {
   const issues: JcadValidationIssue[] = [];
   const documentParameters = new Set(Object.keys(document.parameters ?? {}));
   const sketches = new Map<string, { sketch: JcadSketch; index: number; entities: Map<string, JcadEntity> }>();
@@ -82,7 +83,10 @@ export function validateJcadReferences(document: JcadDocument): JcadValidationRe
   }
 
   validateFeatureHistory(document, sketches, documentParameters, issues);
-  return { valid: issues.length === 0, issues };
+  const reported = options.repairableTopology
+    ? issues.filter((issue) => !isRepairableTopologyIssue(issue))
+    : issues;
+  return { valid: reported.length === 0, issues: reported };
 }
 
 export function validateJcad(value: unknown, options: JcadValidationOptions = {}): JcadValidationResult {
@@ -90,7 +94,7 @@ export function validateJcad(value: unknown, options: JcadValidationOptions = {}
   if (!schema.valid || options.references === false) {
     return schema;
   }
-  return validateJcadReferences(value as JcadDocument);
+  return validateJcadReferences(value as JcadDocument, options);
 }
 
 export function assertValidJcad(value: unknown, options: JcadValidationOptions = {}): JcadDocument {
@@ -260,6 +264,9 @@ function validateFeatureHistory(
     if (operation !== undefined && operation !== "new_body" && targetBody === undefined) {
       addIssue(issues, "missing_target_body", `${path}/targetBody`, `${operation} requires targetBody.`, [feature.id]);
     }
+    if (feature.type === "extrude" && feature.extent === "through_all" && operation === "new_body") {
+      addIssue(issues, "through_all_requires_target", `${path}/extent`, "through_all requires a target-body operation.", [feature.id]);
+    }
     if (targetBody !== undefined && !bodies.has(targetBody)) {
       addIssue(issues, "missing_body", `${path}/targetBody`, `Target body ${quoted(targetBody)} is not available before this feature.`, [feature.id, targetBody]);
     }
@@ -270,19 +277,27 @@ function validateFeatureHistory(
     }
 
     const currentFaces = new Set<string>();
+    const currentEdges = new Set((feature.topology.edges ?? []).map((edge) => edge.id));
     for (const [faceIndex, face] of (feature.topology.faces ?? []).entries()) {
       const facePath = `${path}/topology/faces/${faceIndex}`;
       if (faces.has(face.id) || currentFaces.has(face.id)) {
         addIssue(issues, "duplicate_id", `${facePath}/id`, `Duplicate topology face id ${quoted(face.id)}.`, [feature.id, face.id]);
       }
+      const expectedModifierRole = feature.type === "fillet" ? "blend" : feature.type === "chamfer" ? "chamfer" : null;
+      if (expectedModifierRole !== null && face.role !== expectedModifierRole) {
+        addIssue(issues, "invalid_modifier_face_role", `${facePath}/role`, `${feature.type} feature topology faces must use role ${quoted(expectedModifierRole)}.`, [feature.id, face.id]);
+      }
       currentFaces.add(face.id);
       for (const [referenceIndex, reference] of (face.predecessorRefs ?? []).entries()) {
-        if (!faces.has(reference)) {
-          addIssue(issues, "missing_predecessor", `${facePath}/predecessorRefs/${referenceIndex}`, `Unknown predecessor face ${quoted(reference)}.`, [feature.id, reference]);
+        const modifierPredecessor = feature.type === "fillet" || feature.type === "chamfer";
+        if (modifierPredecessor && !feature.edges.includes(reference)) {
+          addIssue(issues, "invalid_modifier_predecessor", `${facePath}/predecessorRefs/${referenceIndex}`, `Modifier face predecessor ${quoted(reference)} must be one of the selected edges.`, [feature.id, reference]);
+        } else if (modifierPredecessor ? !edges.has(reference) : !faces.has(reference)) {
+          addIssue(issues, "missing_predecessor", `${facePath}/predecessorRefs/${referenceIndex}`, `Unknown predecessor ${quoted(reference)}.`, [feature.id, reference]);
         }
       }
       if (face.profileEdge !== undefined && sketchRecord !== undefined) {
-        requireEntity(face.profileEdge, ["line", "arc"], `${facePath}/profileEdge`, sketchRecord.entities, issues);
+        requireEntity(face.profileEdge, profileEntityKinds(feature), `${facePath}/profileEdge`, sketchRecord.entities, issues);
       }
     }
 
@@ -301,8 +316,15 @@ function validateFeatureHistory(
           addIssue(issues, "missing_predecessor", `${edgePath}/predecessorRefs/${referenceIndex}`, `Unknown predecessor edge ${quoted(reference)}.`, [feature.id, reference]);
         }
       }
+      for (const [peerIndex, peer] of (edge.tangentPeers ?? []).entries()) {
+        if (peer === edge.id) {
+          addIssue(issues, "self_tangent_peer", `${edgePath}/tangentPeers/${peerIndex}`, "A tangent peer must reference a different edge.", [feature.id, edge.id]);
+        } else if (!edges.has(peer) && !currentEdges.has(peer)) {
+          addIssue(issues, "missing_tangent_peer", `${edgePath}/tangentPeers/${peerIndex}`, `Unknown tangent peer ${quoted(peer)}.`, [feature.id, edge.id, peer]);
+        }
+      }
       if (sketchRecord !== undefined && edge.profileEdge !== undefined) {
-        requireEntity(edge.profileEdge, ["line", "arc"], `${edgePath}/profileEdge`, sketchRecord.entities, issues);
+        requireEntity(edge.profileEdge, profileEntityKinds(feature), `${edgePath}/profileEdge`, sketchRecord.entities, issues);
       }
       if (sketchRecord !== undefined && edge.profileVertex !== undefined) {
         requireEntity(edge.profileVertex, "point", `${edgePath}/profileVertex`, sketchRecord.entities, issues);
@@ -313,9 +335,19 @@ function validateFeatureHistory(
     for (const face of feature.topology.faces ?? []) {
       faces.set(face.id, { feature: feature.id, ...(outputBody === undefined ? {} : { body: outputBody }) });
     }
+    if (feature.type === "extrude" && feature.profile.kind === "closed_loop") {
+      validateClosedLoopExtrudeTopology(feature, path, issues);
+    }
     if (outputBody !== undefined) bodies.add(outputBody);
     featureIds.add(feature.id);
   }
+}
+
+function profileEntityKinds(feature: JcadFeature): JcadEntity["type"] | JcadEntity["type"][] {
+  if ((feature.type === "extrude" || feature.type === "revolve") && feature.profile.kind === "circle") {
+    return "circle";
+  }
+  return ["line", "arc"];
 }
 
 function validateProfile(feature: Extract<JcadFeature, { type: "extrude" | "revolve" }>, path: string, entities: Map<string, JcadEntity>, issues: JcadValidationIssue[]): void {
@@ -325,6 +357,32 @@ function validateProfile(feature: Extract<JcadFeature, { type: "extrude" | "revo
   }
   for (const [index, edge] of feature.profile.edges.entries()) {
     requireEntity(edge, ["line", "arc"], `${path}/profile/edges/${index}`, entities, issues);
+  }
+}
+
+function validateClosedLoopExtrudeTopology(
+  feature: Extract<JcadFeature, { type: "extrude" }>,
+  path: string,
+  issues: JcadValidationIssue[],
+): void {
+  if (feature.profile.kind !== "closed_loop") return;
+  const faces = feature.topology.faces ?? [];
+  if (!faces.some((face) => face.role === "start_cap")) {
+    addIssue(issues, "missing_start_cap", `${path}/topology/faces`, "Closed-loop extrude topology requires a start_cap face.", [feature.id]);
+  }
+  if (!faces.some((face) => face.role === "end_cap")) {
+    addIssue(issues, "missing_end_cap", `${path}/topology/faces`, "Closed-loop extrude topology requires an end_cap face.", [feature.id]);
+  }
+  const covered = new Set(
+    faces
+      .filter((face) => face.role === "side" || face.role === "cut_wall")
+      .map((face) => face.profileEdge)
+      .filter((edge): edge is string => edge !== undefined),
+  );
+  for (const edge of feature.profile.edges) {
+    if (!covered.has(edge)) {
+      addIssue(issues, "missing_profile_face", `${path}/topology/faces`, `Closed-loop extrude topology requires a side or cut_wall face for profile edge ${quoted(edge)}.`, [feature.id, edge]);
+    }
   }
 }
 
@@ -433,4 +491,14 @@ function quoted(value: string): string {
 
 function escapePointer(value: string): string {
   return value.replaceAll("~", "~0").replaceAll("/", "~1");
+}
+
+function isRepairableTopologyIssue(issue: JcadValidationIssue): boolean {
+  if (issue.code === "missing_face") return issue.path.endsWith("/sketch");
+  return [
+    "missing_edge",
+    "missing_predecessor",
+    "missing_adjacent_face",
+    "missing_tangent_peer",
+  ].includes(issue.code);
 }

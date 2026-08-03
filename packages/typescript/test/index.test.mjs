@@ -123,7 +123,7 @@ test("encoding is deterministic and preserves array order", async () => {
           {
             id: "face_round",
             role: "blend",
-            predecessorRefs: ["face_plate_bottom", "face_plate_start"],
+            predecessorRefs: ["edge_plate_front"],
           },
         ],
       },
@@ -141,7 +141,7 @@ test("encoding is deterministic and preserves array order", async () => {
           {
             id: "face_bevel",
             role: "chamfer",
-            predecessorRefs: ["face_round"],
+            predecessorRefs: ["edge_plate_front"],
           },
         ],
       },
@@ -168,6 +168,27 @@ test("encoding is deterministic and preserves array order", async () => {
   const missingLineage = structuredClone(modified);
   missingLineage.features[1].topology.faces[0].predecessorRefs = [];
   assert.equal(validateJcad(missingLineage).valid, false);
+
+  const tangent = structuredClone(modified);
+  tangent.features[0].topology.edges.push({
+    id: "edge_plate_back",
+    curveKind: "line",
+    adjacentFaces: ["face_plate_start", "face_plate_bottom"],
+    tangentPeers: ["edge_plate_front"],
+  });
+  tangent.features[0].topology.edges[0].tangentPeers = ["edge_plate_back"];
+  assert.equal(validateJcad(tangent).valid, true);
+  tangent.features[0].topology.edges[0].tangentPeers = ["edge_plate_front"];
+  assert.equal(validateJcad(tangent).issues.some((issue) => issue.code === "self_tangent_peer"), true);
+});
+
+test("repairable topology validation preserves source for core diagnostics", async () => {
+  const document = await example("03-face-sketch-cut.jcad");
+  document.sketches[1].plane.face = "face_removed_by_upstream_edit";
+
+  assert.equal(validateJcad(document).issues.some((issue) => issue.code === "missing_face"), true);
+  assert.equal(validateJcad(document, { repairableTopology: true }).valid, true);
+  assert.equal(parseJcadJson(JSON.stringify(document), { repairableTopology: true }).sketches[1].plane.face, "face_removed_by_upstream_edit");
 });
 
 async function example(name) {

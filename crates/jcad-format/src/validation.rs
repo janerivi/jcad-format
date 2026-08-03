@@ -13,7 +13,19 @@ pub struct ValidationIssue {
     pub related_ids: Vec<String>,
 }
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct ValidationOptions {
+    pub repairable_topology: bool,
+}
+
 pub fn validate(document: &Document) -> Vec<ValidationIssue> {
+    validate_with_options(document, ValidationOptions::default())
+}
+
+pub fn validate_with_options(
+    document: &Document,
+    options: ValidationOptions,
+) -> Vec<ValidationIssue> {
     let mut issues = Vec::new();
     if document.id.is_empty() {
         issue(
@@ -24,16 +36,6 @@ pub fn validate(document: &Document) -> Vec<ValidationIssue> {
             &[],
         );
     }
-    if document.sketches.is_empty() {
-        issue(
-            &mut issues,
-            "min_items",
-            "/sketches",
-            "A JCAD part must contain at least one sketch.",
-            &[],
-        );
-    }
-
     let document_parameters: HashSet<&str> = document
         .parameters
         .iter()
@@ -57,7 +59,19 @@ pub fn validate(document: &Document) -> Vec<ValidationIssue> {
     }
 
     validate_features(document, &sketches, &document_parameters, &mut issues);
+    if options.repairable_topology {
+        issues.retain(|issue| !is_repairable_topology_issue(issue));
+    }
     issues
+}
+
+fn is_repairable_topology_issue(issue: &ValidationIssue) -> bool {
+    match issue.code {
+        "missing_face" => issue.path.ends_with("/sketch"),
+        "missing_edge" | "missing_predecessor" | "missing_adjacent_face"
+        | "missing_tangent_peer" => true,
+        _ => false,
+    }
 }
 
 fn validate_parameter_map(
@@ -433,11 +447,12 @@ fn validate_features<'a>(
             );
         }
 
-        let (operation, target_body, result_body, depends_on, topology) = match feature {
+        let (operation, target_body, result_body, depends_on, topology, modifier_edges, profile_context) = match feature {
             Feature::Extrude {
                 sketch,
                 profile,
                 distance,
+                extent,
                 operation,
                 target_body,
                 result_body,
@@ -462,12 +477,27 @@ fn validate_features<'a>(
                     &faces,
                     issues,
                 );
+                let resolved_operation = operation.unwrap_or(Operation::NewBody);
+                if *extent == Some(crate::ExtrudeExtent::ThroughAll)
+                    && resolved_operation == Operation::NewBody
+                {
+                    issue(
+                        issues,
+                        "through_all_requires_target",
+                        format!("{path}/extent"),
+                        "through_all requires a target-body operation.",
+                        &[feature_id],
+                    );
+                }
+                validate_closed_loop_extrude_topology(profile, topology, &path, feature_id, issues);
                 (
-                    Some(operation.unwrap_or(Operation::NewBody)),
+                    Some(resolved_operation),
                     target_body.as_deref(),
                     result_body.as_deref(),
                     depends_on.as_deref().unwrap_or(&[]),
                     topology,
+                    None,
+                    Some((sketch.as_str(), profile)),
                 )
             }
             Feature::Revolve {
@@ -512,6 +542,8 @@ fn validate_features<'a>(
                     result_body.as_deref(),
                     depends_on.as_deref().unwrap_or(&[]),
                     topology,
+                    None,
+                    Some((sketch.as_str(), profile)),
                 )
             }
             Feature::Fillet {
@@ -540,12 +572,15 @@ fn validate_features<'a>(
                     feature_id,
                     issues,
                 );
+                validate_modifier_face_roles(topology, crate::FaceRole::Blend, "fillet", &path, feature_id, issues);
                 (
                     None,
                     Some(target_body.as_str()),
                     result_body.as_deref(),
                     depends_on.as_slice(),
                     topology,
+                    Some(selected_edges.as_slice()),
+                    None,
                 )
             }
             Feature::Chamfer {
@@ -685,12 +720,15 @@ fn validate_features<'a>(
                     feature_id,
                     issues,
                 );
+                validate_modifier_face_roles(topology, crate::FaceRole::Chamfer, "chamfer", &path, feature_id, issues);
                 (
                     None,
                     Some(target_body.as_str()),
                     result_body.as_deref(),
                     depends_on.as_slice(),
                     topology,
+                    Some(selected_edges.as_slice()),
+                    None,
                 )
             }
         };
@@ -758,6 +796,9 @@ fn validate_features<'a>(
             &path,
             feature_id,
             output_body,
+            modifier_edges,
+            profile_context,
+            sketches,
             &mut faces,
             &mut edges,
             issues,
@@ -983,10 +1024,23 @@ fn validate_topology<'a>(
     path: &str,
     feature_id: &'a str,
     output_body: Option<&'a str>,
+    modifier_edges: Option<&[String]>,
+    profile_context: Option<(&str, &Profile)>,
+    sketches: &HashMap<&str, &Sketch>,
     faces: &mut HashMap<&'a str, (&'a str, Option<&'a str>)>,
     edges: &mut HashMap<&'a str, (&'a str, Option<&'a str>)>,
     issues: &mut Vec<ValidationIssue>,
 ) {
+    let profile_entities = profile_context.and_then(|(sketch_id, profile)| {
+        sketches.get(sketch_id).map(|sketch| {
+            let entities = sketch
+                .entities
+                .iter()
+                .map(|entity| (entity.id(), entity.kind()))
+                .collect::<HashMap<_, _>>();
+            (entities, profile)
+        })
+    });
     let mut current_faces = HashSet::new();
     for (index, face) in topology.faces.iter().flatten().enumerate() {
         let face_path = format!("{path}/topology/faces/{index}");
@@ -1016,18 +1070,45 @@ fn validate_topology<'a>(
             );
         }
         for (reference_index, reference) in face.predecessor_refs.iter().flatten().enumerate() {
-            if !faces.contains_key(reference.as_str()) {
+            if modifier_edges.is_some_and(|selected| !selected.contains(reference)) {
+                issue(
+                    issues,
+                    "invalid_modifier_predecessor",
+                    format!("{face_path}/predecessorRefs/{reference_index}"),
+                    format!("Modifier face predecessor {reference:?} must be one of the selected edges."),
+                    &[feature_id, reference],
+                );
+            } else if modifier_edges.is_some() && !edges.contains_key(reference.as_str())
+                || modifier_edges.is_none() && !faces.contains_key(reference.as_str())
+            {
                 issue(
                     issues,
                     "missing_predecessor",
                     format!("{face_path}/predecessorRefs/{reference_index}"),
-                    format!("Unknown predecessor face {reference:?}."),
+                    format!("Unknown predecessor {reference:?}."),
                     &[feature_id, reference],
                 );
             }
         }
+        if let (Some(profile_edge), Some((entities, profile))) =
+            (face.profile_edge.as_deref(), profile_entities.as_ref())
+        {
+            require_entity(
+                profile_edge,
+                profile_entity_kinds(profile),
+                &format!("{face_path}/profileEdge"),
+                entities,
+                issues,
+            );
+        }
     }
 
+    let current_edges: HashSet<&str> = topology
+        .edges
+        .iter()
+        .flatten()
+        .map(|edge| edge.id.as_str())
+        .collect();
     for (index, edge) in topology.edges.iter().flatten().enumerate() {
         let edge_path = format!("{path}/topology/edges/{index}");
         if edges.contains_key(edge.id.as_str()) {
@@ -1076,11 +1157,124 @@ fn validate_topology<'a>(
                 );
             }
         }
+        for (peer_index, peer) in edge.tangent_peers.iter().flatten().enumerate() {
+            if peer == &edge.id {
+                issue(
+                    issues,
+                    "self_tangent_peer",
+                    format!("{edge_path}/tangentPeers/{peer_index}"),
+                    "A tangent peer must reference a different edge.",
+                    &[feature_id, &edge.id],
+                );
+            } else if !edges.contains_key(peer.as_str()) && !current_edges.contains(peer.as_str()) {
+                issue(
+                    issues,
+                    "missing_tangent_peer",
+                    format!("{edge_path}/tangentPeers/{peer_index}"),
+                    format!("Unknown tangent peer {peer:?}."),
+                    &[feature_id, &edge.id, peer],
+                );
+            }
+        }
+        if let Some((entities, profile)) = profile_entities.as_ref() {
+            if let Some(profile_edge) = edge.profile_edge.as_deref() {
+                require_entity(
+                    profile_edge,
+                    profile_entity_kinds(profile),
+                    &format!("{edge_path}/profileEdge"),
+                    entities,
+                    issues,
+                );
+            }
+            if let Some(profile_vertex) = edge.profile_vertex.as_deref() {
+                require_entity(
+                    profile_vertex,
+                    &[EntityKind::Point],
+                    &format!("{edge_path}/profileVertex"),
+                    entities,
+                    issues,
+                );
+            }
+        }
         edges.insert(edge.id.as_str(), (feature_id, output_body));
     }
 
     for face in topology.faces.iter().flatten() {
         faces.insert(face.id.as_str(), (feature_id, output_body));
+    }
+}
+
+fn profile_entity_kinds(profile: &Profile) -> &'static [EntityKind] {
+    match profile {
+        Profile::Circle { .. } => &[EntityKind::Circle],
+        Profile::ClosedLoop { .. } => &[EntityKind::Line, EntityKind::Arc],
+    }
+}
+
+fn validate_closed_loop_extrude_topology(
+    profile: &Profile,
+    topology: &crate::FeatureTopology,
+    path: &str,
+    feature_id: &str,
+    issues: &mut Vec<ValidationIssue>,
+) {
+    let Profile::ClosedLoop { edges } = profile else {
+        return;
+    };
+    let faces: &[crate::FaceTopology] = topology.faces.as_deref().unwrap_or(&[]);
+    if !faces.iter().any(|face| face.role == Some(crate::FaceRole::StartCap)) {
+        issue(
+            issues,
+            "missing_start_cap",
+            format!("{path}/topology/faces"),
+            "Closed-loop extrude topology requires a start_cap face.",
+            &[feature_id],
+        );
+    }
+    if !faces.iter().any(|face| face.role == Some(crate::FaceRole::EndCap)) {
+        issue(
+            issues,
+            "missing_end_cap",
+            format!("{path}/topology/faces"),
+            "Closed-loop extrude topology requires an end_cap face.",
+            &[feature_id],
+        );
+    }
+    for edge in edges {
+        let covered = faces.iter().any(|face| {
+            matches!(face.role, Some(crate::FaceRole::Side | crate::FaceRole::CutWall))
+                && face.profile_edge.as_deref() == Some(edge.as_str())
+        });
+        if !covered {
+            issue(
+                issues,
+                "missing_profile_face",
+                format!("{path}/topology/faces"),
+                format!("Closed-loop extrude topology requires a side or cut_wall face for profile edge {edge:?}."),
+                &[feature_id, edge],
+            );
+        }
+    }
+}
+
+fn validate_modifier_face_roles(
+    topology: &crate::FeatureTopology,
+    expected: crate::FaceRole,
+    modifier: &str,
+    path: &str,
+    feature_id: &str,
+    issues: &mut Vec<ValidationIssue>,
+) {
+    for (index, face) in topology.faces.iter().flatten().enumerate() {
+        if face.role != Some(expected) {
+            issue(
+                issues,
+                "invalid_modifier_face_role",
+                format!("{path}/topology/faces/{index}/role"),
+                format!("{modifier} feature topology faces use the wrong role."),
+                &[feature_id, &face.id],
+            );
+        }
     }
 }
 

@@ -5,7 +5,7 @@
 normative schemas. **Prerequisite:** [compatibility and limitations](07-compatibility-and-limitations.md).
 
 **Component versions:** JCAD part `0.1`, sketch `v0`, npm package
-`@janerivi/jcad-format@0.1.0`, and Rust crate `jcad-format@0.1.0`. Both helpers are
+`@janerivi/jcad-format@0.2.0`, and Rust crate `jcad-format@0.2.0`. Both helpers are
 M1 release candidates. Their archives, exported surfaces, licenses, notices, SBOMs,
 and hashes are frozen by the ProsperCad Master Phase 7 release lane before publication.
 
@@ -50,14 +50,15 @@ npm test --workspace @janerivi/jcad-format
 npm pack --dry-run --workspace @janerivi/jcad-format
 ```
 
-Expected result: declarations and ESM output compile, six tests pass, and the package
+Expected result: declarations and ESM output compile, seven tests pass, and the package
 preview contains `dist/`, `schema/`, README, license, and package metadata. Failures
 usually mean schema/type drift, an invalid canonical fixture, or missing package files.
 
 ## Rust crate
 
 The [Rust crate](../../crates/jcad-format/) exposes Serde models plus `from_str`,
-`from_slice`, `to_string`, `to_vec`, `to_canonical_string`, and `validate`.
+`from_slice`, `to_string`, `to_vec`, `to_canonical_string`, `validate`, and
+`validate_with_options`.
 
 ```rust
 use jcad_format::{from_slice, to_vec};
@@ -71,7 +72,7 @@ cargo fmt --all -- --check
 cargo test --workspace --locked
 ```
 
-Expected result: formatting passes and five integration tests decode and round-trip
+Expected result: formatting passes and seven integration tests decode and round-trip
 the canonical fixtures while negative fixtures fail. A Serde decoding error indicates
 syntax or typed-shape failure; `Error::Validation` carries reference issues.
 
@@ -80,10 +81,10 @@ syntax or typed-shape failure; `Error::Validation` carries reference issues.
 Both encoders preserve array order, emit finite JSON numbers, and validate before
 writing. Reviewable output uses stable object ordering, two-space indentation, and a
 final newline. Canonical output recursively sorts object keys and uses compact JSON.
-Each output is deterministic within its helper library, but the two serializers can
-spell equivalent numbers differently (`1` versus `1.0`). Do not use these helpers'
-compact output as a cross-language content hash. Adopt and test an explicit standard
-such as RFC 8785 when interoperable hashes are required.
+Integral finite numbers are normalized identically by both serializers, so canonical
+bytes match across TypeScript and Rust for the conformance corpus. The super-repo
+`format:conformance` gate verifies this property before canonical bytes are used as a
+content identity.
 
 ## Guarantees and limits
 

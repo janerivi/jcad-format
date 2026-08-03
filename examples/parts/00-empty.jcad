@@ -8,14 +8,6 @@
     "length": "mm",
     "angle": "deg"
   },
-  "sketches": [
-    {
-      "id": "sk_base",
-      "name": "Base Sketch",
-      "plane": "XY",
-      "entities": [],
-      "constraints": []
-    }
-  ],
+  "sketches": [],
   "features": []
 }

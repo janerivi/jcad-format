@@ -5,7 +5,7 @@ use std::error::Error as StdError;
 use std::fmt;
 
 pub use model::*;
-pub use validation::{validate, ValidationIssue};
+pub use validation::{validate, validate_with_options, ValidationIssue, ValidationOptions};
 
 pub const JCAD_FORMAT: &str = "jcad";
 pub const JCAD_VERSION: &str = "0.1";
@@ -71,8 +71,35 @@ pub fn to_vec(document: &Document) -> Result<Vec<u8>, Error> {
 
 pub fn to_canonical_string(document: &Document) -> Result<String, Error> {
     ensure_valid(document)?;
-    let value = serde_json::to_value(document)?;
+    let mut value = serde_json::to_value(document)?;
+    normalize_canonical_numbers(&mut value);
     Ok(serde_json::to_string(&value)?)
+}
+
+fn normalize_canonical_numbers(value: &mut serde_json::Value) {
+    match value {
+        serde_json::Value::Number(number) => {
+            if let Some(number_value) = number.as_f64() {
+                if number_value.fract() == 0.0
+                    && number_value >= -9_007_199_254_740_991.0
+                    && number_value <= 9_007_199_254_740_991.0
+                {
+                    *number = serde_json::Number::from(number_value as i64);
+                }
+            }
+        }
+        serde_json::Value::Array(values) => {
+            for value in values {
+                normalize_canonical_numbers(value);
+            }
+        }
+        serde_json::Value::Object(values) => {
+            for value in values.values_mut() {
+                normalize_canonical_numbers(value);
+            }
+        }
+        _ => {}
+    }
 }
 
 fn assert_valid(document: Document) -> Result<Document, Error> {

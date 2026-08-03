@@ -56,7 +56,7 @@
       "items": {
         "$ref": "https://schema.prospercad.dev/pcad-sketch/v0.json"
       },
-      "minItems": 1
+      "minItems": 0
     },
     "features": {
       "type": "array",
@@ -386,6 +386,15 @@
           },
           "uniqueItems": true,
           "description": "Semantic edge references from the immediately preceding body state."
+        },
+        "tangentPeers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "description": "Semantic edge references that form a persisted tangent-continuity chain with this edge."
         },
         "description": {
           "type": "string"

@@ -1,7 +1,10 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use jcad_format::{from_slice, from_str, to_canonical_string, to_string, Error, Format, Version};
+use jcad_format::{
+    from_slice, from_str, to_canonical_string, to_string, validate, validate_with_options, Document,
+    Error, Format, ValidationOptions, Version,
+};
 use serde_json::{json, Value};
 
 #[test]
@@ -80,6 +83,24 @@ fn wrong_entity_type_is_reported() {
 }
 
 #[test]
+fn repairable_topology_mode_preserves_missing_face_source() {
+    let mut value = example_value("03-face-sketch-cut.jcad");
+    value["sketches"][1]["plane"]["face"] = json!("missing_face");
+    let document: Document = serde_json::from_value(value).unwrap();
+
+    assert!(validate(&document)
+        .iter()
+        .any(|issue| issue.code == "missing_face" && issue.path.ends_with("/sketch")));
+    assert!(validate_with_options(
+        &document,
+        ValidationOptions {
+            repairable_topology: true,
+        },
+    )
+    .is_empty());
+}
+
+#[test]
 fn canonical_encoding_sorts_object_keys_and_preserves_arrays() {
     let mut first = example_value("01-rectangle-extrude.jcad");
     first["metadata"] = json!({ "z": 1, "a": 2 });
@@ -125,7 +146,7 @@ fn canonical_encoding_sorts_object_keys_and_preserves_arrays() {
                 "faces": [{
                     "id": "face_round",
                     "role": "blend",
-                    "predecessorRefs": ["face_plate_bottom", "face_plate_start"]
+                    "predecessorRefs": ["edge_plate_front"]
                 }]
             }
         }),
@@ -141,7 +162,7 @@ fn canonical_encoding_sorts_object_keys_and_preserves_arrays() {
                 "faces": [{
                     "id": "face_bevel",
                     "role": "chamfer",
-                    "predecessorRefs": ["face_round"]
+                    "predecessorRefs": ["edge_plate_front"]
                 }]
             }
         }),
@@ -157,6 +178,34 @@ fn canonical_encoding_sorts_object_keys_and_preserves_arrays() {
     assert!(issues
         .iter()
         .any(|issue| issue.code == "invalid_predecessor_count"));
+}
+
+#[test]
+fn tangent_peer_topology_round_trips_and_rejects_self_reference() {
+    let mut value = example_value("01-rectangle-extrude.jcad");
+    value["features"][0]["topology"]["edges"] = json!([
+        {
+            "id": "edge_plate_front",
+            "curveKind": "line",
+            "adjacentFaces": ["face_plate_start", "face_plate_bottom"],
+            "tangentPeers": ["edge_plate_back"]
+        },
+        {
+            "id": "edge_plate_back",
+            "curveKind": "line",
+            "adjacentFaces": ["face_plate_start", "face_plate_bottom"],
+            "tangentPeers": ["edge_plate_front"]
+        }
+    ]);
+    from_str(&serde_json::to_string(&value).unwrap()).unwrap();
+
+    value["features"][0]["topology"]["edges"][0]["tangentPeers"] =
+        json!(["edge_plate_front"]);
+    let Error::Validation(issues) = from_str(&serde_json::to_string(&value).unwrap()).unwrap_err()
+    else {
+        panic!("expected validation error");
+    };
+    assert!(issues.iter().any(|issue| issue.code == "self_tangent_peer"));
 }
 
 fn example_value(name: &str) -> Value {

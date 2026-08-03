@@ -690,6 +690,12 @@ pub struct EdgeTopology {
         skip_serializing_if = "Option::is_none"
     )]
     pub predecessor_refs: Option<Vec<String>>,
+    #[serde(
+        rename = "tangentPeers",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub tangent_peers: Option<Vec<String>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
 }

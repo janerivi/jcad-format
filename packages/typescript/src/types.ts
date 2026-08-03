@@ -177,6 +177,7 @@ export interface JcadEdgeTopology {
   curveKind?: "line" | "circle" | "arc" | "other";
   adjacentFaces: string[];
   predecessorRefs?: string[];
+  tangentPeers?: string[];
   description?: string;
 }
 
