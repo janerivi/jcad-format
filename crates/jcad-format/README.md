@@ -6,7 +6,22 @@ part `0.1` with embedded sketch `v0`.
 > Status: prerelease source crate. `publish = false` prevents an accidental crates.io
 > release while the format is experimental.
 
+Requires Rust 1.85 or newer.
+
 ## Use from this workspace
+
+Run from the repository root:
+
+```bash
+cargo test --workspace --locked
+```
+
+For a neighboring source checkout, use a pinned path dependency:
+
+```toml
+[dependencies]
+jcad-format = { path = "../jcad-format/crates/jcad-format" }
+```
 
 ```rust
 use jcad_format::{from_slice, to_canonical_string, to_vec, Document};
@@ -49,7 +64,17 @@ lineage/adjacency, and modifier edge selections.
 - It does not impose application-specific byte, collection, expression, or compute
   limits.
 
-Run `cargo test --workspace --locked`. Expected result: all canonical examples decode,
+Expected result: all canonical examples decode,
 validate, and round-trip, and malformed shape/reference fixtures fail.
 
-Code is MIT licensed. This README and the repository schemas/examples are CC0-1.0.
+## Compatibility
+
+| Crate version | JCAD part | Embedded sketch | Minimum Rust | Publication |
+| --- | --- | --- | --- | --- |
+| `0.1.0-alpha.0` | `0.1` | `v0` | `1.85` | Source checkout only |
+
+Unknown tagged variants and unsupported versions fail explicitly. The JSON Schemas
+remain normative; Serde and the explicit validator are a reference implementation.
+
+Crate code and this crate README are MIT licensed. Repository schemas, examples,
+and implementer documentation are CC0 1.0 Universal.

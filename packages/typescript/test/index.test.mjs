@@ -22,7 +22,8 @@ const examplesRoot = path.resolve(packageRoot, "../../examples/parts");
 
 test("all canonical examples decode and round-trip", async () => {
   const names = (await readdir(examplesRoot)).filter((name) => name.endsWith(".jcad")).sort();
-  assert.equal(names.length, 5);
+  const corpus = JSON.parse(await readFile(path.join(examplesRoot, "conformance-corpus.json"), "utf8"));
+  assert.deepEqual(names, corpus.examples);
 
   for (const name of names) {
     const source = await readFile(path.join(examplesRoot, name));

@@ -18,10 +18,18 @@ const ajv = new Ajv2020({
 ajv.addSchema(sketchSchema, sketchSchema.$id);
 const validate = ajv.compile(partSchema);
 const examplesDir = path.join(root, "examples/parts");
-const examples = (await readdir(examplesDir))
+const corpus = await readJson("examples/parts/conformance-corpus.json");
+const examples = corpus.examples;
+const discoveredExamples = (await readdir(examplesDir))
   .filter((name) => name.endsWith(".jcad"))
   .sort();
 const failures = [];
+
+if (JSON.stringify(examples) !== JSON.stringify(discoveredExamples)) {
+  failures.push(
+    `conformance-corpus.json does not match checked-in examples: expected ${JSON.stringify(examples)}, discovered ${JSON.stringify(discoveredExamples)}`,
+  );
+}
 
 for (const name of examples) {
   const document = await readJson(path.join("examples/parts", name));

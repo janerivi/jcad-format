@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "1.0",
+  "jcadPartVersion": "0.1",
+  "embeddedSketchVersion": "v0",
+  "examples": [
+    "00-empty.jcad",
+    "01-rectangle-extrude.jcad",
+    "02-two-extrudes.jcad",
+    "03-face-sketch-cut.jcad",
+    "04-circular-boolean-demo.jcad",
+    "complex-part.jcad"
+  ]
+}
