@@ -5,9 +5,9 @@
 normative schemas. **Prerequisite:** [compatibility and limitations](07-compatibility-and-limitations.md).
 
 **Component versions:** JCAD part `0.1`, sketch `v0`, npm package
-`@janerivi/jcad-format@0.1.0-alpha.0`, and Rust crate
-`jcad-format@0.1.0-alpha.0`. Both packages are source-only prereleases and are not
-published to a registry.
+`@janerivi/jcad-format@0.1.0`, and Rust crate `jcad-format@0.1.0`. Both helpers are
+M1 release candidates. Their archives, exported surfaces, licenses, notices, SBOMs,
+and hashes are frozen by the ProsperCad Master Phase 7 release lane before publication.
 
 ```mermaid
 flowchart TD

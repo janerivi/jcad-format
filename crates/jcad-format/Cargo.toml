@@ -1,6 +1,6 @@
 [package]
 name = "jcad-format"
-version = "0.1.0-alpha.0"
+version = "0.1.0"
 description = "Typed parsing, validation, and deterministic encoding for JCAD documents"
 edition.workspace = true
 license.workspace = true
@@ -9,7 +9,7 @@ rust-version.workspace = true
 readme = "README.md"
 keywords = ["cad", "jcad", "json", "parametric"]
 categories = ["encoding", "parser-implementations"]
-publish = false
+publish = true
 exclude = ["tests/"]
 
 [dependencies]
