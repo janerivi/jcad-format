@@ -7,6 +7,7 @@ import type {
   JcadEntity,
   JcadFeature,
   JcadNumber,
+  JcadProfileCurveUse,
   JcadSketch,
 } from "./types.js";
 
@@ -271,9 +272,21 @@ function validateFeatureHistory(
       addIssue(issues, "missing_body", `${path}/targetBody`, `Target body ${quoted(targetBody)} is not available before this feature.`, [feature.id, targetBody]);
     }
 
-    const outputBody = feature.resultBody ?? targetBody;
-    if (operation === "new_body" && outputBody !== undefined && bodies.has(outputBody)) {
-      addIssue(issues, "duplicate_body", `${path}/resultBody`, `New-body feature reuses existing body id ${quoted(outputBody)}.`, [feature.id, outputBody]);
+    if (feature.resultBody !== undefined && feature.resultBodies !== undefined) {
+      addIssue(issues, "conflicting_result_bodies", path, "A feature cannot declare both resultBody and resultBodies.", [feature.id]);
+    }
+    if (feature.resultBodies !== undefined && operation !== "new_body") {
+      addIssue(issues, "multi_body_requires_new_body", `${path}/resultBodies`, "resultBodies is supported only by new_body features.", [feature.id]);
+    }
+    const outputBodies = feature.resultBodies ?? (feature.resultBody !== undefined ? [feature.resultBody] : targetBody !== undefined ? [targetBody] : []);
+    const outputBody = outputBodies.length === 1 ? outputBodies[0] : undefined;
+    const explicitRegionKeys = feature.type === "extrude" || feature.type === "revolve"
+      ? new Set(feature.profile.kind === "region_set" ? (feature.profile.regions ?? []).map((region) => region.regionKey) : [])
+      : new Set<string>();
+    for (const body of outputBodies) {
+      if (operation === "new_body" && bodies.has(body)) {
+        addIssue(issues, "duplicate_body", `${path}/${feature.resultBodies ? "resultBodies" : "resultBody"}`, `New-body feature reuses existing body id ${quoted(body)}.`, [feature.id, body]);
+      }
     }
 
     const currentFaces = new Set<string>();
@@ -299,6 +312,7 @@ function validateFeatureHistory(
       if (face.profileEdge !== undefined && sketchRecord !== undefined) {
         requireEntity(face.profileEdge, profileEntityKinds(feature), `${facePath}/profileEdge`, sketchRecord.entities, issues);
       }
+      validateTopologyProvenance(face, facePath, explicitRegionKeys, outputBodies, feature.id, issues);
     }
 
     for (const [edgeIndex, edge] of (feature.topology.edges ?? []).entries()) {
@@ -329,16 +343,19 @@ function validateFeatureHistory(
       if (sketchRecord !== undefined && edge.profileVertex !== undefined) {
         requireEntity(edge.profileVertex, "point", `${edgePath}/profileVertex`, sketchRecord.entities, issues);
       }
-      edges.set(edge.id, { feature: feature.id, ...(outputBody === undefined ? {} : { body: outputBody }) });
+      validateTopologyProvenance(edge, edgePath, explicitRegionKeys, outputBodies, feature.id, issues);
+      const edgeBody = edge.resultBody ?? outputBody;
+      edges.set(edge.id, { feature: feature.id, ...(edgeBody === undefined ? {} : { body: edgeBody }) });
     }
 
     for (const face of feature.topology.faces ?? []) {
-      faces.set(face.id, { feature: feature.id, ...(outputBody === undefined ? {} : { body: outputBody }) });
+      const faceBody = face.resultBody ?? outputBody;
+      faces.set(face.id, { feature: feature.id, ...(faceBody === undefined ? {} : { body: faceBody }) });
     }
     if (feature.type === "extrude" && feature.profile.kind === "closed_loop") {
       validateClosedLoopExtrudeTopology(feature, path, issues);
     }
-    if (outputBody !== undefined) bodies.add(outputBody);
+    for (const body of outputBodies) bodies.add(body);
     featureIds.add(feature.id);
   }
 }
@@ -347,7 +364,32 @@ function profileEntityKinds(feature: JcadFeature): JcadEntity["type"] | JcadEnti
   if ((feature.type === "extrude" || feature.type === "revolve") && feature.profile.kind === "circle") {
     return "circle";
   }
+  if ((feature.type === "extrude" || feature.type === "revolve") && feature.profile.kind === "region_set") {
+    return ["line", "circle", "arc"];
+  }
   return ["line", "arc"];
+}
+
+function validateTopologyProvenance(
+  item: { sourceRegion?: string; wireRole?: string; curveDomain?: { start: number; end: number }; resultBody?: string },
+  path: string,
+  explicitRegionKeys: Set<string>,
+  outputBodies: string[],
+  featureId: string,
+  issues: JcadValidationIssue[],
+): void {
+  if (item.sourceRegion !== undefined && explicitRegionKeys.size > 0 && !explicitRegionKeys.has(item.sourceRegion)) {
+    addIssue(issues, "missing_region", `${path}/sourceRegion`, `Unknown explicit source region ${quoted(item.sourceRegion)}.`, [featureId, item.sourceRegion]);
+  }
+  if (item.wireRole === "hole" && item.sourceRegion === undefined) {
+    addIssue(issues, "missing_region_provenance", `${path}/wireRole`, "Hole topology requires sourceRegion provenance.", [featureId]);
+  }
+  if (item.curveDomain !== undefined && (!Number.isFinite(item.curveDomain.start) || !Number.isFinite(item.curveDomain.end) || item.curveDomain.start === item.curveDomain.end)) {
+    addIssue(issues, "invalid_curve_domain", `${path}/curveDomain`, "Topology curve-domain endpoints must be finite and distinct.", [featureId]);
+  }
+  if (item.resultBody !== undefined && outputBodies.length > 0 && !outputBodies.includes(item.resultBody)) {
+    addIssue(issues, "missing_body", `${path}/resultBody`, `Topology result body ${quoted(item.resultBody)} is not produced by the feature.`, [featureId, item.resultBody]);
+  }
 }
 
 function validateProfile(feature: Extract<JcadFeature, { type: "extrude" | "revolve" }>, path: string, entities: Map<string, JcadEntity>, issues: JcadValidationIssue[]): void {
@@ -355,8 +397,32 @@ function validateProfile(feature: Extract<JcadFeature, { type: "extrude" | "revo
     requireEntity(feature.profile.circle, "circle", `${path}/profile/circle`, entities, issues);
     return;
   }
+  if (feature.profile.kind === "region_set") {
+    for (const [regionIndex, region] of (feature.profile.regions ?? []).entries()) {
+      validateProfileWire(region.outer.uses, `${path}/profile/regions/${regionIndex}/outer`, entities, issues);
+      for (const [holeIndex, hole] of region.holes.entries()) {
+        validateProfileWire(hole.uses, `${path}/profile/regions/${regionIndex}/holes/${holeIndex}`, entities, issues);
+      }
+    }
+    return;
+  }
   for (const [index, edge] of feature.profile.edges.entries()) {
     requireEntity(edge, ["line", "arc"], `${path}/profile/edges/${index}`, entities, issues);
+  }
+}
+
+function validateProfileWire(uses: JcadProfileCurveUse[], path: string, entities: Map<string, JcadEntity>, issues: JcadValidationIssue[]): void {
+  for (const [index, use] of uses.entries()) {
+    const entity = entities.get(use.entity);
+    requireEntity(use.entity, ["line", "circle", "arc"], `${path}/uses/${index}/entity`, entities, issues);
+    if (use.domain !== undefined) {
+      if (!Number.isFinite(use.domain.start) || !Number.isFinite(use.domain.end) || use.domain.start === use.domain.end) {
+        addIssue(issues, "invalid_curve_domain", `${path}/uses/${index}/domain`, "Curve-use domain endpoints must be finite and distinct.", [use.entity]);
+      }
+      if (entity?.type === "line" && (use.domain.start < 0 || use.domain.end > 1)) {
+        addIssue(issues, "invalid_line_domain", `${path}/uses/${index}/domain`, "Line curve-use domains must stay within normalized [0, 1].", [use.entity]);
+      }
+    }
   }
 }
 

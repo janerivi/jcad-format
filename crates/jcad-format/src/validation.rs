@@ -437,6 +437,12 @@ fn validate_features<'a>(
     for (feature_index, feature) in document.features.iter().enumerate() {
         let path = format!("/features/{feature_index}");
         let feature_id = feature.id();
+        let result_bodies = match feature {
+            Feature::Extrude { result_bodies, .. } | Feature::Revolve { result_bodies, .. } => {
+                result_bodies.as_deref()
+            }
+            _ => None,
+        };
         if feature_ids.contains(feature_id) {
             issue(
                 issues,
@@ -776,7 +782,47 @@ fn validate_features<'a>(
             }
         }
 
-        let output_body = result_body.or(target_body);
+        if result_body.is_some() && result_bodies.is_some() {
+            issue(
+                issues,
+                "conflicting_result_bodies",
+                path.clone(),
+                "A feature cannot declare both resultBody and resultBodies.",
+                &[feature_id],
+            );
+        }
+        if result_bodies.is_some() && operation != Some(Operation::NewBody) {
+            issue(
+                issues,
+                "multi_body_requires_new_body",
+                format!("{path}/resultBodies"),
+                "resultBodies is supported only by new_body features.",
+                &[feature_id],
+            );
+        }
+        if let Some(outputs) = result_bodies {
+            validate_unique_list(
+                outputs,
+                &format!("{path}/resultBodies"),
+                "duplicate_body",
+                issues,
+            );
+            if outputs.is_empty() {
+                issue(
+                    issues,
+                    "empty_result_bodies",
+                    format!("{path}/resultBodies"),
+                    "resultBodies must not be empty.",
+                    &[feature_id],
+                );
+            }
+        }
+
+        let output_body = if result_bodies.is_some() {
+            None
+        } else {
+            result_body.or(target_body)
+        };
         if operation == Some(Operation::NewBody) {
             if let Some(output) = output_body {
                 if bodies.contains(output) {
@@ -804,6 +850,18 @@ fn validate_features<'a>(
             issues,
         );
         if let Some(output) = output_body {
+            bodies.insert(output);
+        }
+        for output in result_bodies.into_iter().flatten() {
+            if bodies.contains(output.as_str()) {
+                issue(
+                    issues,
+                    "duplicate_body",
+                    format!("{path}/resultBodies"),
+                    format!("New-body feature reuses existing body id {output:?}."),
+                    &[feature_id, output],
+                );
+            }
             bodies.insert(output);
         }
         feature_ids.insert(feature_id);
@@ -867,6 +925,44 @@ fn validate_profile_and_plane(
                 issues,
             );
         }
+        Profile::RegionSet { selection, regions } => {
+            if *selection == crate::RegionSelection::Explicit
+                && regions.as_ref().is_none_or(Vec::is_empty)
+            {
+                issue(
+                    issues,
+                    "empty_region_selection",
+                    format!("{path}/profile/regions"),
+                    "Explicit region-set profiles require at least one region.",
+                    &[],
+                );
+            }
+            if *selection == crate::RegionSelection::AllBoundedRegions && regions.is_some() {
+                issue(
+                    issues,
+                    "unexpected_region_refs",
+                    format!("{path}/profile/regions"),
+                    "All-bounded-regions profiles must not persist region references.",
+                    &[],
+                );
+            }
+            for (region_index, region) in regions.iter().flatten().enumerate() {
+                validate_profile_wire(
+                    &region.outer,
+                    &format!("{path}/profile/regions/{region_index}/outer"),
+                    &entities,
+                    issues,
+                );
+                for (hole_index, hole) in region.holes.iter().enumerate() {
+                    validate_profile_wire(
+                        hole,
+                        &format!("{path}/profile/regions/{region_index}/holes/{hole_index}"),
+                        &entities,
+                        issues,
+                    );
+                }
+            }
+        }
     }
     if let Some(axis) = axis_line {
         require_entity(
@@ -920,6 +1016,45 @@ fn validate_profile_and_plane(
                 format!("Sketch plane face {face:?} does not match its feature and body."),
                 &[sketch_id, feature, body, face],
             );
+        }
+    }
+}
+
+fn validate_profile_wire(
+    wire: &crate::ProfileWireRef,
+    path: &str,
+    entities: &HashMap<&str, EntityKind>,
+    issues: &mut Vec<ValidationIssue>,
+) {
+    for (index, curve_use) in wire.uses.iter().enumerate() {
+        require_entity(
+            &curve_use.entity,
+            &[EntityKind::Line, EntityKind::Circle, EntityKind::Arc],
+            &format!("{path}/uses/{index}/entity"),
+            entities,
+            issues,
+        );
+        if let Some(domain) = &curve_use.domain {
+            if !domain.start.is_finite() || !domain.end.is_finite() || domain.start == domain.end {
+                issue(
+                    issues,
+                    "invalid_curve_domain",
+                    format!("{path}/uses/{index}/domain"),
+                    "Curve-use domain endpoints must be finite and distinct.",
+                    &[&curve_use.entity],
+                );
+            }
+            if entities.get(curve_use.entity.as_str()) == Some(&EntityKind::Line)
+                && (domain.start < 0.0 || domain.end > 1.0)
+            {
+                issue(
+                    issues,
+                    "invalid_line_domain",
+                    format!("{path}/uses/{index}/domain"),
+                    "Line curve-use domains must stay within normalized [0, 1].",
+                    &[&curve_use.entity],
+                );
+            }
         }
     }
 }
@@ -1208,6 +1343,7 @@ fn profile_entity_kinds(profile: &Profile) -> &'static [EntityKind] {
     match profile {
         Profile::Circle { .. } => &[EntityKind::Circle],
         Profile::ClosedLoop { .. } => &[EntityKind::Line, EntityKind::Arc],
+        Profile::RegionSet { .. } => &[EntityKind::Line, EntityKind::Circle, EntityKind::Arc],
     }
 }
 

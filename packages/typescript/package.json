@@ -1,6 +1,6 @@
 {
   "name": "@janerivi/jcad-format",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Typed parsing, validation, and deterministic encoding for JCAD documents.",
   "type": "module",
   "license": "MIT",

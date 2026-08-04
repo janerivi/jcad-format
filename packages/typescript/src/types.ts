@@ -157,13 +157,44 @@ export interface JcadCircleProfile {
   circle: string;
 }
 
-export type JcadProfile = JcadClosedLoopProfile | JcadCircleProfile;
+export interface JcadProfileCurveDomain {
+  start: number;
+  end: number;
+}
+
+export interface JcadProfileCurveUse {
+  entity: string;
+  orientation: "forward" | "reverse";
+  domain?: JcadProfileCurveDomain;
+}
+
+export interface JcadProfileWireRef {
+  uses: JcadProfileCurveUse[];
+}
+
+export interface JcadProfileRegionRef {
+  regionKey: string;
+  outer: JcadProfileWireRef;
+  holes: JcadProfileWireRef[];
+}
+
+export interface JcadRegionSetProfile {
+  kind: "region_set";
+  selection: "all_bounded_regions" | "explicit";
+  regions?: JcadProfileRegionRef[];
+}
+
+export type JcadProfile = JcadClosedLoopProfile | JcadCircleProfile | JcadRegionSetProfile;
 
 export interface JcadFaceTopology {
   id: string;
   name?: string;
   role?: "start_cap" | "end_cap" | "side" | "cut_wall" | "blend" | "chamfer" | "unknown";
   profileEdge?: string;
+  sourceRegion?: string;
+  wireRole?: "outer" | "hole";
+  curveDomain?: JcadProfileCurveDomain;
+  resultBody?: string;
   predecessorRefs?: string[];
   description?: string;
 }
@@ -174,6 +205,10 @@ export interface JcadEdgeTopology {
   role?: "start" | "end" | "lateral" | "circular_start" | "circular_end" | "blend" | "chamfer" | "unknown";
   profileEdge?: string;
   profileVertex?: string;
+  sourceRegion?: string;
+  wireRole?: "outer" | "hole";
+  curveDomain?: JcadProfileCurveDomain;
+  resultBody?: string;
   curveKind?: "line" | "circle" | "arc" | "other";
   adjacentFaces: string[];
   predecessorRefs?: string[];
@@ -194,6 +229,7 @@ interface JcadFeatureBase {
   id: string;
   name?: string;
   resultBody?: string;
+  resultBodies?: string[];
   dependsOn?: string[];
   topology: JcadFeatureTopology;
 }

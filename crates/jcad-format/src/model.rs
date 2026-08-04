@@ -382,6 +382,56 @@ pub enum Constraint {
 pub enum Profile {
     ClosedLoop { edges: Vec<String> },
     Circle { circle: String },
+    RegionSet {
+        selection: RegionSelection,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        regions: Option<Vec<ProfileRegionRef>>,
+    },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RegionSelection {
+    AllBoundedRegions,
+    Explicit,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProfileRegionRef {
+    #[serde(rename = "regionKey")]
+    pub region_key: String,
+    pub outer: ProfileWireRef,
+    pub holes: Vec<ProfileWireRef>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProfileWireRef {
+    pub uses: Vec<ProfileCurveUse>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProfileCurveUse {
+    pub entity: String,
+    pub orientation: CurveUseOrientation,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub domain: Option<ProfileCurveDomain>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CurveUseOrientation {
+    Forward,
+    Reverse,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProfileCurveDomain {
+    pub start: f64,
+    pub end: f64,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -412,6 +462,12 @@ pub enum Feature {
             skip_serializing_if = "Option::is_none"
         )]
         result_body: Option<String>,
+        #[serde(
+            rename = "resultBodies",
+            default,
+            skip_serializing_if = "Option::is_none"
+        )]
+        result_bodies: Option<Vec<String>>,
         #[serde(rename = "dependsOn", default, skip_serializing_if = "Option::is_none")]
         depends_on: Option<Vec<String>>,
         topology: FeatureTopology,
@@ -443,6 +499,12 @@ pub enum Feature {
             skip_serializing_if = "Option::is_none"
         )]
         result_body: Option<String>,
+        #[serde(
+            rename = "resultBodies",
+            default,
+            skip_serializing_if = "Option::is_none"
+        )]
+        result_bodies: Option<Vec<String>>,
         #[serde(rename = "dependsOn", default, skip_serializing_if = "Option::is_none")]
         depends_on: Option<Vec<String>>,
         topology: FeatureTopology,
@@ -638,6 +700,14 @@ pub struct FaceTopology {
         skip_serializing_if = "Option::is_none"
     )]
     pub profile_edge: Option<String>,
+    #[serde(rename = "sourceRegion", default, skip_serializing_if = "Option::is_none")]
+    pub source_region: Option<String>,
+    #[serde(rename = "wireRole", default, skip_serializing_if = "Option::is_none")]
+    pub wire_role: Option<WireRole>,
+    #[serde(rename = "curveDomain", default, skip_serializing_if = "Option::is_none")]
+    pub curve_domain: Option<ProfileCurveDomain>,
+    #[serde(rename = "resultBody", default, skip_serializing_if = "Option::is_none")]
+    pub result_body: Option<String>,
     #[serde(
         rename = "predecessorRefs",
         default,
@@ -680,6 +750,14 @@ pub struct EdgeTopology {
         skip_serializing_if = "Option::is_none"
     )]
     pub profile_vertex: Option<String>,
+    #[serde(rename = "sourceRegion", default, skip_serializing_if = "Option::is_none")]
+    pub source_region: Option<String>,
+    #[serde(rename = "wireRole", default, skip_serializing_if = "Option::is_none")]
+    pub wire_role: Option<WireRole>,
+    #[serde(rename = "curveDomain", default, skip_serializing_if = "Option::is_none")]
+    pub curve_domain: Option<ProfileCurveDomain>,
+    #[serde(rename = "resultBody", default, skip_serializing_if = "Option::is_none")]
+    pub result_body: Option<String>,
     #[serde(rename = "curveKind", default, skip_serializing_if = "Option::is_none")]
     pub curve_kind: Option<CurveKind>,
     #[serde(rename = "adjacentFaces")]
@@ -720,4 +798,11 @@ pub enum CurveKind {
     Circle,
     Arc,
     Other,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum WireRole {
+    Outer,
+    Hole,
 }

@@ -182,6 +182,46 @@ test("encoding is deterministic and preserves array order", async () => {
   assert.equal(validateJcad(tangent).issues.some((issue) => issue.code === "self_tangent_peer"), true);
 });
 
+test("region-set profiles preserve exact curve provenance and multi-body results", async () => {
+  const document = await example("01-rectangle-extrude.jcad");
+  const feature = document.features[0];
+  feature.profile = {
+    kind: "region_set",
+    selection: "explicit",
+    regions: [
+      {
+        regionKey: "region:rectangle",
+        outer: {
+          uses: feature.profile.edges.map((entity) => ({ entity, orientation: "forward" })),
+        },
+        holes: [],
+      },
+    ],
+  };
+  delete feature.resultBody;
+  feature.resultBodies = ["body_plate_a", "body_plate_b"];
+  feature.topology.faces = feature.topology.faces.map((face, index) => ({
+    ...face,
+    sourceRegion: "region:rectangle",
+    wireRole: "outer",
+    resultBody: index % 2 === 0 ? "body_plate_a" : "body_plate_b",
+  }));
+
+  assert.equal(validateJcad(document).valid, true);
+  assert.deepEqual(decodeJcad(encodeJcad(document)).features[0].resultBodies, ["body_plate_a", "body_plate_b"]);
+
+  const allRegions = structuredClone(document);
+  allRegions.features[0].profile = { kind: "region_set", selection: "all_bounded_regions" };
+  assert.equal(validateJcad(allRegions).valid, true);
+
+  allRegions.features[0].profile.regions = document.features[0].profile.regions;
+  assert.equal(validateJcadSchema(allRegions).valid, false);
+
+  const invalidDomain = structuredClone(document);
+  invalidDomain.features[0].profile.regions[0].outer.uses[0].domain = { start: 0.5, end: 0.5 };
+  assert.equal(validateJcad(invalidDomain).issues.some((issue) => issue.code === "invalid_curve_domain"), true);
+});
+
 test("repairable topology validation preserves source for core diagnostics", async () => {
   const document = await example("03-face-sketch-cut.jcad");
   document.sketches[1].plane.face = "face_removed_by_upstream_edit";

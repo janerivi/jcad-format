@@ -221,6 +221,9 @@
         },
         {
           "$ref": "#/$defs/circleProfile"
+        },
+        {
+          "$ref": "#/$defs/regionSetProfile"
         }
       ]
     },
@@ -257,6 +260,71 @@
           "description": "Sketch circle id used as a circular extrusion profile, suitable for simple holes/cylindrical bosses."
         }
       }
+    },
+    "profileCurveDomain": {
+      "type": "object",
+      "required": ["start", "end"],
+      "additionalProperties": false,
+      "properties": {
+        "start": { "type": "number" },
+        "end": { "type": "number" }
+      }
+    },
+    "profileCurveUse": {
+      "type": "object",
+      "required": ["entity", "orientation"],
+      "additionalProperties": false,
+      "properties": {
+        "entity": { "type": "string", "minLength": 1 },
+        "orientation": { "enum": ["forward", "reverse"] },
+        "domain": { "$ref": "#/$defs/profileCurveDomain" }
+      }
+    },
+    "profileWireRef": {
+      "type": "object",
+      "required": ["uses"],
+      "additionalProperties": false,
+      "properties": {
+        "uses": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/profileCurveUse" }
+        }
+      }
+    },
+    "profileRegionRef": {
+      "type": "object",
+      "required": ["regionKey", "outer", "holes"],
+      "additionalProperties": false,
+      "properties": {
+        "regionKey": { "type": "string", "minLength": 1 },
+        "outer": { "$ref": "#/$defs/profileWireRef" },
+        "holes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/profileWireRef" }
+        }
+      }
+    },
+    "regionSetProfile": {
+      "type": "object",
+      "required": ["kind", "selection"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "const": "region_set" },
+        "selection": { "enum": ["all_bounded_regions", "explicit"] },
+        "regions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/profileRegionRef" }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "selection": { "const": "explicit" } }, "required": ["selection"] },
+          "then": { "required": ["regions"] },
+          "else": { "not": { "required": ["regions"] } }
+        }
+      ]
     },
     "featureIdList": {
       "type": "array",
@@ -309,6 +377,10 @@
           "minLength": 1,
           "description": "For side faces, the source profile edge id when one exists."
         },
+        "sourceRegion": { "type": "string", "minLength": 1 },
+        "wireRole": { "enum": ["outer", "hole"] },
+        "curveDomain": { "$ref": "#/$defs/profileCurveDomain" },
+        "resultBody": { "type": "string", "minLength": 1 },
         "predecessorRefs": {
           "type": "array",
           "items": {
@@ -364,6 +436,10 @@
           "minLength": 1,
           "description": "Source sketch vertex for lateral extrusion edges when one exists."
         },
+        "sourceRegion": { "type": "string", "minLength": 1 },
+        "wireRole": { "enum": ["outer", "hole"] },
+        "curveDomain": { "$ref": "#/$defs/profileCurveDomain" },
+        "resultBody": { "type": "string", "minLength": 1 },
         "curveKind": {
           "enum": ["line", "circle", "arc", "other"],
           "description": "Analytic curve class used for semantic selection and boundary-loop closure, never a tessellation primitive type."
@@ -496,6 +572,12 @@
           "type": "string",
           "minLength": 1
         },
+        "resultBodies": {
+          "allOf": [
+            { "$ref": "#/$defs/featureIdList" },
+            { "minItems": 1 }
+          ]
+        },
         "dependsOn": {
           "$ref": "#/$defs/featureIdList",
           "description": "Optional explicit feature dependencies. Consumers can also infer dependencies from the sketch plane and target body."
@@ -524,6 +606,12 @@
         "operation": { "enum": ["new_body", "join", "cut", "intersect"], "default": "new_body" },
         "targetBody": { "type": "string", "minLength": 1 },
         "resultBody": { "type": "string", "minLength": 1 },
+        "resultBodies": {
+          "allOf": [
+            { "$ref": "#/$defs/featureIdList" },
+            { "minItems": 1 }
+          ]
+        },
         "dependsOn": { "$ref": "#/$defs/featureIdList" },
         "topology": { "$ref": "#/$defs/featureTopology" }
       },

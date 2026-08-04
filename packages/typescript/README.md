@@ -1,7 +1,8 @@
 # `@janerivi/jcad-format`
 
 Typed parsing, Draft 2020-12 schema validation, reference checking, and deterministic
-JSON encoding for JCAD part `0.1` with embedded sketch `v0`.
+JSON encoding for JCAD part `0.1` with embedded sketch `v0`. Package `0.3` adds
+canonical `region_set` profiles, exact curve-use provenance, and truthful multi-body results.
 
 > Status: prerelease source package. It is structured for a future public npm release
 > but has not been published. Pin exact versions while the format is experimental.
@@ -61,6 +62,9 @@ separating structural validation from cross-object reference validation.
 - Reference checks cover stable-id uniqueness, typed sketch references, parameters,
   profiles, prior-feature dependencies, body availability, face planes, topology
   lineage/adjacency, and edge selections.
+- Region-set profiles select either all current bounded regions or a non-empty explicit
+  set. Explicit wires retain line/circle/arc entity ids, orientation, and optional exact
+  source domains; display polygons and kernel handles are never persisted.
 - The package does not evaluate expressions, solve constraints, prove loop closure,
   verify plane-frame orthonormality, or execute CAD geometry.
 - It does not impose application-specific input size or compute-time limits.
