@@ -476,9 +476,17 @@ function validateFacePlaneHistory(
     addIssue(issues, "missing_body", path, `Sketch plane body ${quoted(plane.body)} is not available at this history point.`, [sketch.id, plane.body]);
   }
   const face = faces.get(plane.face);
-  if (face === undefined || face.feature !== plane.feature || (face.body !== undefined && face.body !== plane.body)) {
+  if (plane.provenance?.kind === "generated") {
+    if (isTransientFaceReference(plane.face)) {
+      addIssue(issues, "unstable_face_reference", path, `Generated sketch plane face ${quoted(plane.face)} must be a stable semantic reference, not a renderer or tessellation id.`, [sketch.id, plane.face]);
+    }
+  } else if (face === undefined || face.feature !== plane.feature || (face.body !== undefined && face.body !== plane.body)) {
     addIssue(issues, "missing_face", path, `Sketch plane face ${quoted(plane.face)} does not match the declared feature and body.`, [sketch.id, plane.feature, plane.body, plane.face]);
   }
+}
+
+function isTransientFaceReference(face: string): boolean {
+  return face.startsWith("render:") || /(^|:)face:\d+$/.test(face);
 }
 
 function validateSelectedEdges(

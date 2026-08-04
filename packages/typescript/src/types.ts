@@ -72,9 +72,15 @@ export interface JcadFacePlaneRef {
   feature: string;
   body: string;
   face: string;
+  provenance?: JcadGeneratedFaceProvenance;
   orientation?: "aligned" | "reversed";
   offset?: JcadNumber;
   frame?: JcadPlaneFrame;
+}
+
+export interface JcadGeneratedFaceProvenance {
+  kind: "generated";
+  predecessorRefs?: readonly string[];
 }
 
 export type JcadSketchPlane = DatumPlane | JcadWorldPlaneRef | JcadFacePlaneRef;

@@ -195,11 +195,26 @@ pub enum StructuredPlane {
         body: String,
         face: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
+        provenance: Option<GeneratedFaceProvenance>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
         orientation: Option<PlaneOrientation>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         offset: Option<NumberValue>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         frame: Option<PlaneFrame>,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub enum GeneratedFaceProvenance {
+    Generated {
+        #[serde(
+            rename = "predecessorRefs",
+            default,
+            skip_serializing_if = "Vec::is_empty"
+        )]
+        predecessor_refs: Vec<String>,
     },
 }
 

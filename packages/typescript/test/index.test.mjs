@@ -244,6 +244,25 @@ test("repairable topology validation preserves source for core diagnostics", asy
   assert.equal(parseJcadJson(JSON.stringify(document), { repairableTopology: true }).sketches[1].plane.face, "face_removed_by_upstream_edit");
 });
 
+test("generated semantic face provenance supports exact face-plane sketches without admitting renderer ids", async () => {
+  const document = await example("03-face-sketch-cut.jcad");
+  document.sketches[1].plane.face = "face_exact_generated_1";
+  document.sketches[1].plane.provenance = {
+    kind: "generated",
+    predecessorRefs: ["face_plate_end"],
+  };
+
+  assert.equal(validateJcadSchema(document).valid, true);
+  assert.equal(validateJcad(document).valid, true);
+  assert.deepEqual(decodeJcad(encodeJcad(document)).sketches[1].plane.provenance, {
+    kind: "generated",
+    predecessorRefs: ["face_plate_end"],
+  });
+
+  document.sketches[1].plane.face = "body_plate:face:5";
+  assert.equal(validateJcad(document).issues.some((issue) => issue.code === "unstable_face_reference"), true);
+});
+
 async function example(name) {
   return JSON.parse(await readFile(path.join(examplesRoot, name), "utf8"));
 }

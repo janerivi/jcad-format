@@ -1017,6 +1017,7 @@ fn validate_profile_and_plane(
             feature,
             body,
             face,
+            provenance,
             ..
         } = plane.as_ref()
         else {
@@ -1042,12 +1043,22 @@ fn validate_profile_and_plane(
                 &[sketch_id, body],
             );
         }
-        let matches = faces
-            .get(face.as_str())
-            .is_some_and(|(actual_feature, actual_body)| {
-                *actual_feature == feature && actual_body.is_none_or(|actual| actual == body)
-            });
-        if !matches {
+        let generated = provenance.is_some();
+        let matches = generated
+            || faces
+                .get(face.as_str())
+                .is_some_and(|(actual_feature, actual_body)| {
+                    *actual_feature == feature && actual_body.is_none_or(|actual| actual == body)
+                });
+        if generated && is_transient_face_reference(face) {
+            issue(
+                issues,
+                "unstable_face_reference",
+                format!("{path}/sketch"),
+                format!("Generated sketch plane face {face:?} must be a stable semantic reference."),
+                &[sketch_id, face],
+            );
+        } else if !matches {
             issue(
                 issues,
                 "missing_face",
@@ -1057,6 +1068,14 @@ fn validate_profile_and_plane(
             );
         }
     }
+}
+
+fn is_transient_face_reference(face: &str) -> bool {
+    if face.starts_with("render:") {
+        return true;
+    }
+    face.rsplit_once(":face:")
+        .is_some_and(|(_, suffix)| !suffix.is_empty() && suffix.chars().all(|character| character.is_ascii_digit()))
 }
 
 fn validate_profile_wire(
