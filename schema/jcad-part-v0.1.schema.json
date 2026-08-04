@@ -86,6 +86,16 @@
         }
       }
     },
+    "point3": {
+      "type": "object",
+      "required": ["x", "y", "z"],
+      "additionalProperties": false,
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "z": { "type": "number" }
+      }
+    },
     "parameter": {
       "type": "object",
       "required": ["value"],
@@ -478,19 +488,34 @@
       }
     },
     "revolveAxis": {
-      "type": "object",
-      "required": ["kind", "line"],
-      "additionalProperties": false,
-      "properties": {
-        "kind": {
-          "const": "line"
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind", "line"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "line" },
+            "line": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Construction or profile line in the referenced sketch."
+            }
+          }
         },
-        "line": {
-          "type": "string",
-          "minLength": 1,
-          "description": "Construction or profile line in the referenced sketch."
+        {
+          "type": "object",
+          "required": ["kind", "origin", "direction"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "const": "explicit" },
+            "origin": { "$ref": "#/$defs/point3" },
+            "direction": {
+              "$ref": "#/$defs/point3",
+              "description": "Non-zero world-space axis direction. Consumers normalize it before evaluation."
+            }
+          }
         }
-      }
+      ]
     },
     "selectionProvenance": {
       "type": "object",

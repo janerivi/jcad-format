@@ -2,7 +2,7 @@ use std::collections::{HashMap, HashSet};
 
 use crate::{
     Constraint, Document, Entity, EntityKind, Feature, NumberValue, Operation, Profile,
-    RevolveExtent, SelectionMode, Sketch, SketchPlane, StructuredPlane,
+    RevolveAxis, RevolveExtent, SelectionMode, Sketch, SketchPlane, StructuredPlane,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -68,7 +68,9 @@ pub fn validate_with_options(
 fn is_repairable_topology_issue(issue: &ValidationIssue) -> bool {
     match issue.code {
         "missing_face" => issue.path.ends_with("/sketch"),
-        "missing_edge" | "missing_predecessor" | "missing_adjacent_face"
+        "missing_edge"
+        | "missing_predecessor"
+        | "missing_adjacent_face"
         | "missing_tangent_peer" => true,
         _ => false,
     }
@@ -453,7 +455,15 @@ fn validate_features<'a>(
             );
         }
 
-        let (operation, target_body, result_body, depends_on, topology, modifier_edges, profile_context) = match feature {
+        let (
+            operation,
+            target_body,
+            result_body,
+            depends_on,
+            topology,
+            modifier_edges,
+            profile_context,
+        ) = match feature {
             Feature::Extrude {
                 sketch,
                 profile,
@@ -531,10 +541,25 @@ fn validate_features<'a>(
                 if let Some(value) = angle {
                     validate_number(value, &format!("{path}/angle"), document_parameters, issues);
                 }
+                let axis_line = match axis {
+                    RevolveAxis::Line { line } => Some(line.as_str()),
+                    RevolveAxis::Explicit { direction, .. } => {
+                        if direction.x == 0.0 && direction.y == 0.0 && direction.z == 0.0 {
+                            issue(
+                                issues,
+                                "zero_axis_direction",
+                                format!("{path}/axis/direction"),
+                                "Explicit revolve axis direction must be non-zero.",
+                                &[feature_id],
+                            );
+                        }
+                        None
+                    }
+                };
                 validate_profile_and_plane(
                     sketch,
                     profile,
-                    Some(&axis.line),
+                    axis_line,
                     &path,
                     sketches,
                     &feature_ids,
@@ -578,7 +603,14 @@ fn validate_features<'a>(
                     feature_id,
                     issues,
                 );
-                validate_modifier_face_roles(topology, crate::FaceRole::Blend, "fillet", &path, feature_id, issues);
+                validate_modifier_face_roles(
+                    topology,
+                    crate::FaceRole::Blend,
+                    "fillet",
+                    &path,
+                    feature_id,
+                    issues,
+                );
                 (
                     None,
                     Some(target_body.as_str()),
@@ -726,7 +758,14 @@ fn validate_features<'a>(
                     feature_id,
                     issues,
                 );
-                validate_modifier_face_roles(topology, crate::FaceRole::Chamfer, "chamfer", &path, feature_id, issues);
+                validate_modifier_face_roles(
+                    topology,
+                    crate::FaceRole::Chamfer,
+                    "chamfer",
+                    &path,
+                    feature_id,
+                    issues,
+                );
                 (
                     None,
                     Some(target_body.as_str()),
@@ -1358,7 +1397,10 @@ fn validate_closed_loop_extrude_topology(
         return;
     };
     let faces: &[crate::FaceTopology] = topology.faces.as_deref().unwrap_or(&[]);
-    if !faces.iter().any(|face| face.role == Some(crate::FaceRole::StartCap)) {
+    if !faces
+        .iter()
+        .any(|face| face.role == Some(crate::FaceRole::StartCap))
+    {
         issue(
             issues,
             "missing_start_cap",
@@ -1367,7 +1409,10 @@ fn validate_closed_loop_extrude_topology(
             &[feature_id],
         );
     }
-    if !faces.iter().any(|face| face.role == Some(crate::FaceRole::EndCap)) {
+    if !faces
+        .iter()
+        .any(|face| face.role == Some(crate::FaceRole::EndCap))
+    {
         issue(
             issues,
             "missing_end_cap",
@@ -1378,8 +1423,10 @@ fn validate_closed_loop_extrude_topology(
     }
     for edge in edges {
         let covered = faces.iter().any(|face| {
-            matches!(face.role, Some(crate::FaceRole::Side | crate::FaceRole::CutWall))
-                && face.profile_edge.as_deref() == Some(edge.as_str())
+            matches!(
+                face.role,
+                Some(crate::FaceRole::Side | crate::FaceRole::CutWall)
+            ) && face.profile_edge.as_deref() == Some(edge.as_str())
         });
         if !covered {
             issue(

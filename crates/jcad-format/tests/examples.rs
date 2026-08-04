@@ -2,8 +2,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use jcad_format::{
-    from_slice, from_str, to_canonical_string, to_string, validate, validate_with_options, Document,
-    Error, Format, ValidationOptions, Version,
+    from_slice, from_str, to_canonical_string, to_string, validate, validate_with_options,
+    Document, Error, Format, ValidationOptions, Version,
 };
 use serde_json::{json, Value};
 
@@ -126,6 +126,16 @@ fn canonical_encoding_sorts_object_keys_and_preserves_arrays() {
     feature.remove("direction");
     from_str(&serde_json::to_string(&revolved).unwrap()).unwrap();
 
+    revolved["features"][1]["axis"] = json!({
+        "kind": "explicit",
+        "origin": { "x": 0, "y": 0, "z": 0 },
+        "direction": { "x": 0, "y": 1, "z": 0 }
+    });
+    from_str(&serde_json::to_string(&revolved).unwrap()).unwrap();
+
+    revolved["features"][1]["axis"]["direction"] = json!({ "x": 0, "y": 0, "z": 0 });
+    assert!(from_str(&serde_json::to_string(&revolved).unwrap()).is_err());
+
     let mut modified = example_value("01-rectangle-extrude.jcad");
     modified["features"][0]["topology"]["edges"] = json!([
         {
@@ -199,8 +209,7 @@ fn tangent_peer_topology_round_trips_and_rejects_self_reference() {
     ]);
     from_str(&serde_json::to_string(&value).unwrap()).unwrap();
 
-    value["features"][0]["topology"]["edges"][0]["tangentPeers"] =
-        json!(["edge_plate_front"]);
+    value["features"][0]["topology"]["edges"][0]["tangentPeers"] = json!(["edge_plate_front"]);
     let Error::Validation(issues) = from_str(&serde_json::to_string(&value).unwrap()).unwrap_err()
     else {
         panic!("expected validation error");

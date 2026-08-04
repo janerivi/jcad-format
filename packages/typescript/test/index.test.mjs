@@ -102,6 +102,18 @@ test("encoding is deterministic and preserves array order", async () => {
   delete revolve.direction;
   assert.equal(validateJcad(revolved).valid, true);
 
+  revolve.axis = {
+    kind: "explicit",
+    origin: { x: 0, y: 0, z: 0 },
+    direction: { x: 0, y: 1, z: 0 },
+  };
+  assert.equal(validateJcad(revolved).valid, true);
+
+  revolve.axis.direction = { x: 0, y: 0, z: 0 };
+  const zeroAxis = validateJcad(revolved);
+  assert.equal(zeroAxis.valid, false);
+  assert.equal(zeroAxis.issues.some((issue) => issue.code === "zero_axis_direction"), true);
+
   const modified = await example("01-rectangle-extrude.jcad");
   modified.features[0].topology.edges = [
     {

@@ -380,8 +380,12 @@ pub enum Constraint {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Profile {
-    ClosedLoop { edges: Vec<String> },
-    Circle { circle: String },
+    ClosedLoop {
+        edges: Vec<String>,
+    },
+    Circle {
+        circle: String,
+    },
     RegionSet {
         selection: RegionSelection,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -643,16 +647,10 @@ pub enum ChamferMode {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct RevolveAxis {
-    pub kind: RevolveAxisKind,
-    pub line: String,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum RevolveAxisKind {
-    Line,
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub enum RevolveAxis {
+    Line { line: String },
+    Explicit { origin: Point3, direction: Point3 },
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -700,13 +698,25 @@ pub struct FaceTopology {
         skip_serializing_if = "Option::is_none"
     )]
     pub profile_edge: Option<String>,
-    #[serde(rename = "sourceRegion", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "sourceRegion",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub source_region: Option<String>,
     #[serde(rename = "wireRole", default, skip_serializing_if = "Option::is_none")]
     pub wire_role: Option<WireRole>,
-    #[serde(rename = "curveDomain", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "curveDomain",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub curve_domain: Option<ProfileCurveDomain>,
-    #[serde(rename = "resultBody", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "resultBody",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub result_body: Option<String>,
     #[serde(
         rename = "predecessorRefs",
@@ -750,13 +760,25 @@ pub struct EdgeTopology {
         skip_serializing_if = "Option::is_none"
     )]
     pub profile_vertex: Option<String>,
-    #[serde(rename = "sourceRegion", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "sourceRegion",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub source_region: Option<String>,
     #[serde(rename = "wireRole", default, skip_serializing_if = "Option::is_none")]
     pub wire_role: Option<WireRole>,
-    #[serde(rename = "curveDomain", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "curveDomain",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub curve_domain: Option<ProfileCurveDomain>,
-    #[serde(rename = "resultBody", default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "resultBody",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
     pub result_body: Option<String>,
     #[serde(rename = "curveKind", default, skip_serializing_if = "Option::is_none")]
     pub curve_kind: Option<CurveKind>,

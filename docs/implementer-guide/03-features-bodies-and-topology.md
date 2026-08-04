@@ -38,7 +38,8 @@ retaining the stored positive distance as source fallback.
 ## Revolve
 
 Required: `id`, `type: "revolve"`, `sketch`, `profile`, `axis`, `extent`,
-`operation`, and `topology`. The axis is a sketch line reference. `partial` extent
+`operation`, and `topology`. The axis is either a sketch line reference or an
+explicit world-space origin plus non-zero direction. `partial` extent
 requires `angle`; `full` does not. Distribution is `one_sided` or `symmetric`, and
 `reversed` defaults to false. Body-operation fields follow extrude semantics.
 

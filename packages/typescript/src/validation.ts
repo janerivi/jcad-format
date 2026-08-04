@@ -249,7 +249,14 @@ function validateFeatureHistory(
       validateNumberRef(feature.distance, `${path}/distance`, documentParameters, issues);
     } else if (feature.type === "revolve") {
       if (feature.angle !== undefined) validateNumberRef(feature.angle, `${path}/angle`, documentParameters, issues);
-      if (sketchRecord !== undefined) requireEntity(feature.axis.line, "line", `${path}/axis/line`, sketchRecord.entities, issues);
+      if (feature.axis.kind === "line" && sketchRecord !== undefined) {
+        requireEntity(feature.axis.line, "line", `${path}/axis/line`, sketchRecord.entities, issues);
+      } else if (feature.axis.kind === "explicit") {
+        const { x, y, z } = feature.axis.direction;
+        if (x === 0 && y === 0 && z === 0) {
+          addIssue(issues, "zero_axis_direction", `${path}/axis/direction`, "Explicit revolve axis direction must be non-zero.", [feature.id]);
+        }
+      }
     } else if (feature.type === "fillet") {
       validateNumberRef(feature.radius, `${path}/radius`, documentParameters, issues);
       validateSelectedEdges(feature, path, edges, faces, issues);

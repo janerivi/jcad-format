@@ -249,7 +249,9 @@ export interface JcadRevolveFeature extends JcadFeatureBase {
   type: "revolve";
   sketch: string;
   profile: JcadProfile;
-  axis: { kind: "line"; line: string };
+  axis:
+    | { kind: "line"; line: string }
+    | { kind: "explicit"; origin: JcadPoint3; direction: JcadPoint3 };
   angle?: JcadNumber;
   extent: "partial" | "full";
   distribution?: "one_sided" | "symmetric";

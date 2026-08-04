@@ -9,7 +9,10 @@ use serde_json::{json, Value};
 
 fn main() {
     let records = env::args().skip(1).map(record).collect::<Vec<_>>();
-    println!("{}", serde_json::to_string(&records).expect("serialize conformance output"));
+    println!(
+        "{}",
+        serde_json::to_string(&records).expect("serialize conformance output")
+    );
 }
 
 fn record(path: String) -> Value {
