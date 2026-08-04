@@ -6,7 +6,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const markdownFiles = [path.join(root, "README.md"), ...await findFiles(path.join(root, "docs"), ".md")];
+const rootMarkdownFiles = (await readdir(root, { withFileTypes: true }))
+  .filter((entry) => entry.isFile() && entry.name.endsWith(".md"))
+  .map((entry) => path.join(root, entry.name));
+const markdownFiles = [...rootMarkdownFiles, ...await findFiles(path.join(root, "docs"), ".md")].sort();
 const failures = [];
 
 for (const markdownFile of markdownFiles) {

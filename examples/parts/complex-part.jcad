@@ -1,0 +1,3129 @@
+{
+  "$schema": "https://schema.prospercad.dev/jcad-part/v0.1.json",
+  "format": "jcad",
+  "version": "0.1",
+  "id": "part_prospercad_demonstration",
+  "description": "A single parametric body with a filleted plate, edge-coincident joined pads, a concentric counterbore, and circular and rounded through-cuts on three axes.",
+  "units": {
+    "length": "mm",
+    "angle": "deg"
+  },
+  "extensions": {
+    "prospercad.contracts": {
+      "version": "1.0",
+      "operationSchema": "https://schemas.prospercad.dev/operation-envelope/1.0",
+      "expressionSchema": "https://schemas.prospercad.dev/expression/1.0",
+      "topologySchema": "https://schemas.prospercad.dev/topology-lineage/1.0"
+    }
+  },
+  "material": {
+    "system": "UNS",
+    "id": "A96061",
+    "name": "Aluminum 6061-T6",
+    "specification": "ASTM B221",
+    "condition": "T6",
+    "appearance": {
+      "baseColor": "#9aa8b2",
+      "metalness": 0.86,
+      "roughness": 0.3,
+      "opacity": 1
+    }
+  },
+  "parameters": {
+    "width": {
+      "value": 96,
+      "unit": "mm"
+    },
+    "height": {
+      "value": 64,
+      "unit": "mm"
+    },
+    "thickness": {
+      "value": 12,
+      "unit": "mm"
+    },
+    "base_bottom_right_radius_1": {
+      "name": "Base Bottom Right Radius 1",
+      "value": 6,
+      "unit": "mm"
+    },
+    "base_top_right_radius_1": {
+      "name": "Base Top Right Radius 1",
+      "value": 6,
+      "unit": "mm"
+    },
+    "base_top_left_radius_1": {
+      "name": "Base Top Left Radius 1",
+      "value": 6,
+      "unit": "mm"
+    },
+    "base_bottom_left_radius_1": {
+      "name": "Base Bottom Left Radius 1",
+      "value": 6,
+      "unit": "mm"
+    },
+    "left_edge_profile_1_width": {
+      "name": "Left Edge Profile 1 Width",
+      "value": 30,
+      "unit": "mm"
+    },
+    "left_edge_profile_1_height": {
+      "name": "Left Edge Profile 1 Height",
+      "value": 20,
+      "unit": "mm"
+    },
+    "left_pad_outer_fillet_radius_1": {
+      "name": "Left Pad Outer Fillet Radius 1",
+      "value": 5,
+      "unit": "mm"
+    },
+    "left_edge_join_2_depth": {
+      "name": "Left Edge-Coincident Pad Depth",
+      "value": 10,
+      "unit": "mm"
+    },
+    "right_edge_profile_1_width": {
+      "name": "Right Edge Profile 1 Width",
+      "value": 30,
+      "unit": "mm"
+    },
+    "right_edge_profile_1_height": {
+      "name": "Right Edge Profile 1 Height",
+      "value": 20,
+      "unit": "mm"
+    },
+    "right_pad_outer_fillet_radius_1": {
+      "name": "Right Pad Outer Fillet Radius 1",
+      "value": 5,
+      "unit": "mm"
+    },
+    "right_edge_join_3_depth": {
+      "name": "Right Edge-Coincident Pad Depth",
+      "value": 10,
+      "unit": "mm"
+    },
+    "central_boss_profile_1_radius": {
+      "name": "Central Boss Profile 1 Radius",
+      "value": 13,
+      "unit": "mm"
+    },
+    "central_boss_4_depth": {
+      "name": "Central Bore Boss Depth",
+      "value": 14,
+      "unit": "mm"
+    },
+    "counterbore_profile_1_radius": {
+      "name": "Counterbore Profile 1 Radius",
+      "value": 9,
+      "unit": "mm"
+    },
+    "through_bore_profile_2_radius": {
+      "name": "Through Bore Profile 2 Radius",
+      "value": 5.5,
+      "unit": "mm"
+    },
+    "central_counterbore_5_depth": {
+      "name": "Concentric Counterbore and Through-Bore Depth",
+      "value": 5,
+      "unit": "mm"
+    },
+    "central_through_bore_6_depth": {
+      "name": "Concentric Counterbore and Through-Bore Depth",
+      "value": 26,
+      "unit": "mm"
+    },
+    "top_round_hole_1_radius": {
+      "name": "Top Round Hole 1 Radius",
+      "value": 4.5,
+      "unit": "mm"
+    },
+    "top_round_cut_7_depth": {
+      "name": "Top Circular Through-Hole Depth",
+      "value": 12,
+      "unit": "mm"
+    },
+    "top_slot_profile_1_width": {
+      "name": "Top Slot Profile 1 Width",
+      "value": 24,
+      "unit": "mm"
+    },
+    "top_slot_profile_1_height": {
+      "name": "Top Slot Profile 1 Height",
+      "value": 12,
+      "unit": "mm"
+    },
+    "top_slot_bottom_right_radius_1": {
+      "name": "Top Slot Bottom Right Radius 1",
+      "value": 3,
+      "unit": "mm"
+    },
+    "top_slot_top_right_radius_1": {
+      "name": "Top Slot Top Right Radius 1",
+      "value": 3,
+      "unit": "mm"
+    },
+    "top_slot_top_left_radius_1": {
+      "name": "Top Slot Top Left Radius 1",
+      "value": 3,
+      "unit": "mm"
+    },
+    "top_slot_bottom_left_radius_1": {
+      "name": "Top Slot Bottom Left Radius 1",
+      "value": 3,
+      "unit": "mm"
+    },
+    "top_rounded_slot_cut_8_depth": {
+      "name": "Top Filleted-Rectangle Through-Slot Depth",
+      "value": 12,
+      "unit": "mm"
+    },
+    "cross_round_hole_1_radius": {
+      "name": "Cross Round Hole 1 Radius",
+      "value": 4,
+      "unit": "mm"
+    },
+    "cross_round_cut_9_depth": {
+      "name": "X-Axis Circular Through-Hole Depth",
+      "value": 96,
+      "unit": "mm"
+    },
+    "cross_slot_profile_1_width": {
+      "name": "Cross Slot Profile 1 Width",
+      "value": 24,
+      "unit": "mm"
+    },
+    "cross_slot_profile_1_height": {
+      "name": "Cross Slot Profile 1 Height",
+      "value": 8,
+      "unit": "mm"
+    },
+    "cross_slot_bottom_right_radius_1": {
+      "name": "Cross Slot Bottom Right Radius 1",
+      "value": 2,
+      "unit": "mm"
+    },
+    "cross_slot_top_right_radius_1": {
+      "name": "Cross Slot Top Right Radius 1",
+      "value": 2,
+      "unit": "mm"
+    },
+    "cross_slot_top_left_radius_1": {
+      "name": "Cross Slot Top Left Radius 1",
+      "value": 2,
+      "unit": "mm"
+    },
+    "cross_slot_bottom_left_radius_1": {
+      "name": "Cross Slot Bottom Left Radius 1",
+      "value": 2,
+      "unit": "mm"
+    },
+    "cross_rounded_slot_cut_10_depth": {
+      "name": "Y-Axis Filleted-Rectangle Through-Slot Depth",
+      "value": 64,
+      "unit": "mm"
+    }
+  },
+  "sketches": [
+    {
+      "id": "sk_profile",
+      "plane": "XY",
+      "entities": [
+        {
+          "id": "p0",
+          "type": "point",
+          "x": 0,
+          "y": 0,
+          "construction": true
+        },
+        {
+          "id": "p1",
+          "type": "point",
+          "x": 96,
+          "y": 0,
+          "construction": true
+        },
+        {
+          "id": "p2",
+          "type": "point",
+          "x": 96,
+          "y": 64,
+          "construction": true
+        },
+        {
+          "id": "p3",
+          "type": "point",
+          "x": 0,
+          "y": 64,
+          "construction": true
+        },
+        {
+          "id": "l_bottom",
+          "type": "line",
+          "p0": "base_bottom_left_p_2",
+          "p1": "base_bottom_right_p_1"
+        },
+        {
+          "id": "l_right",
+          "type": "line",
+          "p0": "base_bottom_right_p_2",
+          "p1": "base_top_right_p_1"
+        },
+        {
+          "id": "l_top",
+          "type": "line",
+          "p0": "base_top_right_p_2",
+          "p1": "base_top_left_p_1"
+        },
+        {
+          "id": "l_left",
+          "type": "line",
+          "p0": "base_top_left_p_2",
+          "p1": "base_bottom_left_p_1"
+        },
+        {
+          "id": "base_bottom_right_p_1",
+          "type": "point",
+          "x": 90,
+          "y": 0
+        },
+        {
+          "id": "base_bottom_right_p_2",
+          "type": "point",
+          "x": 96,
+          "y": 6
+        },
+        {
+          "id": "base_bottom_right_center_1",
+          "type": "point",
+          "x": 90,
+          "y": 6,
+          "construction": true
+        },
+        {
+          "id": "base_bottom_right_radial_1",
+          "type": "line",
+          "name": "Fillet radius",
+          "p0": "base_bottom_right_center_1",
+          "p1": "base_bottom_right_p_1",
+          "construction": true
+        },
+        {
+          "id": "base_bottom_right_radial_2",
+          "type": "line",
+          "name": "Fillet radius",
+          "p0": "base_bottom_right_center_1",
+          "p1": "base_bottom_right_p_2",
+          "construction": true
+        },
+        {
+          "id": "base_bottom_right_arc_1",
+          "type": "arc",
+          "name": "Fillet",
+          "center": "base_bottom_right_center_1",
+          "r": {
+            "param": "base_bottom_right_radius_1"
+          },
+          "a0": -90,
+          "a1": 0
+        },
+        {
+          "id": "base_top_right_p_1",
+          "type": "point",
+          "x": 96,
+          "y": 58
+        },
+        {
+          "id": "base_top_right_p_2",
+          "type": "point",
+          "x": 90,
+          "y": 64
+        },
+        {
+          "id": "base_top_right_center_1",
+          "type": "point",
+          "x": 90,
+          "y": 58,
+          "construction": true
+        },
+        {
+          "id": "base_top_right_radial_1",
+          "type": "line",
+          "name": "Fillet radius",
+          "p0": "base_top_right_center_1",
+          "p1": "base_top_right_p_1",
+          "construction": true
+        },
+        {
+          "id": "base_top_right_radial_2",
+          "type": "line",
+          "name": "Fillet radius",
+          "p0": "base_top_right_center_1",
+          "p1": "base_top_right_p_2",
+          "construction": true
+        },
+        {
+          "id": "base_top_right_arc_1",
+          "type": "arc",
+          "name": "Fillet",
+          "center": "base_top_right_center_1",
+          "r": {
+            "param": "base_top_right_radius_1"
+          },
+          "a0": 0,
+          "a1": 90
+        },
+        {
+          "id": "base_top_left_p_1",
+          "type": "point",
+          "x": 6,
+          "y": 64
+        },
+        {
+          "id": "base_top_left_p_2",
+          "type": "point",
+          "x": 0,
+          "y": 58
+        },
+        {
+          "id": "base_top_left_center_1",
+          "type": "point",
+          "x": 6,
+          "y": 58,
+          "construction": true
+        },
+        {
+          "id": "base_top_left_radial_1",
+          "type": "line",
+          "name": "Fillet radius",
+          "p0": "base_top_left_center_1",
+          "p1": "base_top_left_p_1",
+          "construction": true
+        },
+        {
+          "id": "base_top_left_radial_2",
+          "type": "line",
+          "name": "Fillet radius",
+          "p0": "base_top_left_center_1",
+          "p1": "base_top_left_p_2",
+          "construction": true
+        },
+        {
+          "id": "base_top_left_arc_1",
+          "type": "arc",
+          "name": "Fillet",
+          "center": "base_top_left_center_1",
+          "r": {
+            "param": "base_top_left_radius_1"
+          },
+          "a0": 90,
+          "a1": 180
+        },
+        {
+          "id": "base_bottom_left_p_1",
+          "type": "point",
+          "x": 0,
+          "y": 6
+        },
+        {
+          "id": "base_bottom_left_p_2",
+          "type": "point",
+          "x": 6,
+          "y": 0
+        },
+        {
+          "id": "base_bottom_left_center_1",
+          "type": "point",
+          "x": 6,
+          "y": 6,
+          "construction": true
+        },
+        {
+          "id": "base_bottom_left_radial_1",
+          "type": "line",
+          "name": "Fillet radius",
+          "p0": "base_bottom_left_center_1",
+          "p1": "base_bottom_left_p_1",
+          "construction": true
+        },
+        {
+          "id": "base_bottom_left_radial_2",
+          "type": "line",
+          "name": "Fillet radius",
+          "p0": "base_bottom_left_center_1",
+          "p1": "base_bottom_left_p_2",
+          "construction": true
+        },
+        {
+          "id": "base_bottom_left_arc_1",
+          "type": "arc",
+          "name": "Fillet",
+          "center": "base_bottom_left_center_1",
+          "r": {
+            "param": "base_bottom_left_radius_1"
+          },
+          "a0": 180,
+          "a1": 270
+        }
+      ],
+      "constraints": [
+        {
+          "type": "fixed",
+          "point": "p0"
+        },
+        {
+          "type": "horizontal",
+          "line": "l_bottom"
+        },
+        {
+          "type": "horizontal",
+          "line": "l_top"
+        },
+        {
+          "type": "vertical",
+          "line": "l_left"
+        },
+        {
+          "type": "vertical",
+          "line": "l_right"
+        },
+        {
+          "type": "distance",
+          "a": "p0",
+          "b": "p1",
+          "d": {
+            "param": "width"
+          }
+        },
+        {
+          "type": "distance",
+          "a": "p0",
+          "b": "p3",
+          "d": {
+            "param": "height"
+          }
+        },
+        {
+          "type": "point_on_line",
+          "point": "p1",
+          "line": "l_bottom"
+        },
+        {
+          "type": "point_on_line",
+          "point": "p1",
+          "line": "l_right"
+        },
+        {
+          "type": "radius",
+          "circle": "base_bottom_right_arc_1",
+          "r": {
+            "param": "base_bottom_right_radius_1"
+          }
+        },
+        {
+          "type": "point_on_circle",
+          "point": "base_bottom_right_p_1",
+          "circle": "base_bottom_right_arc_1"
+        },
+        {
+          "type": "point_on_circle",
+          "point": "base_bottom_right_p_2",
+          "circle": "base_bottom_right_arc_1"
+        },
+        {
+          "type": "perpendicular",
+          "a": "l_bottom",
+          "b": "base_bottom_right_radial_1"
+        },
+        {
+          "type": "perpendicular",
+          "a": "l_right",
+          "b": "base_bottom_right_radial_2"
+        },
+        {
+          "type": "point_on_line",
+          "point": "p2",
+          "line": "l_right"
+        },
+        {
+          "type": "point_on_line",
+          "point": "p2",
+          "line": "l_top"
+        },
+        {
+          "type": "radius",
+          "circle": "base_top_right_arc_1",
+          "r": {
+            "param": "base_top_right_radius_1"
+          }
+        },
+        {
+          "type": "point_on_circle",
+          "point": "base_top_right_p_1",
+          "circle": "base_top_right_arc_1"
+        },
+        {
+          "type": "point_on_circle",
+          "point": "base_top_right_p_2",
+          "circle": "base_top_right_arc_1"
+        },
+        {
+          "type": "perpendicular",
+          "a": "l_right",
+          "b": "base_top_right_radial_1"
+        },
+        {
+          "type": "perpendicular",
+          "a": "l_top",
+          "b": "base_top_right_radial_2"
+        },
+        {
+          "type": "point_on_line",
+          "point": "p3",
+          "line": "l_top"
+        },
+        {
+          "type": "point_on_line",
+          "point": "p3",
+          "line": "l_left"
+        },
+        {
+          "type": "radius",
+          "circle": "base_top_left_arc_1",
+          "r": {
+            "param": "base_top_left_radius_1"
+          }
+        },
+        {
+          "type": "point_on_circle",
+          "point": "base_top_left_p_1",
+          "circle": "base_top_left_arc_1"
+        },
+        {
+          "type": "point_on_circle",
+          "point": "base_top_left_p_2",
+          "circle": "base_top_left_arc_1"
+        },
+        {
+          "type": "perpendicular",
+          "a": "l_top",
+          "b": "base_top_left_radial_1"
+        },
+        {
+          "type": "perpendicular",
+          "a": "l_left",
+          "b": "base_top_left_radial_2"
+        },
+        {
+          "type": "point_on_line",
+          "point": "p0",
+          "line": "l_left"
+        },
+        {
+          "type": "point_on_line",
+          "point": "p0",
+          "line": "l_bottom"
+        },
+        {
+          "type": "radius",
+          "circle": "base_bottom_left_arc_1",
+          "r": {
+            "param": "base_bottom_left_radius_1"
+          }
+        },
+        {
+          "type": "point_on_circle",
+          "point": "base_bottom_left_p_1",
+          "circle": "base_bottom_left_arc_1"
+        },
+        {
+          "type": "point_on_circle",
+          "point": "base_bottom_left_p_2",
+          "circle": "base_bottom_left_arc_1"
+        },
+        {
+          "type": "perpendicular",
+          "a": "l_left",
+          "b": "base_bottom_left_radial_1"
+        },
+        {
+          "type": "perpendicular",
+          "a": "l_bottom",
+          "b": "base_bottom_left_radial_2"
+        }
+      ],
+      "name": "Filleted Base Profile"
+    },
+    {
+      "id": "sk_left_edge_pad",
+      "name": "Left Edge-Coincident Pad",
+      "plane": {
+        "kind": "face",
+        "name": "Plate End Face Plane",
+        "feature": "feat_base_extrude",
+        "body": "body_plate",
+        "face": "face_plate_end",
+        "orientation": "aligned",
+        "frame": {
+          "origin": {
+            "x": 48,
+            "y": 32,
+            "z": 12
+          },
+          "uAxis": {
+            "x": 1,
+            "y": 0,
+            "z": 0
+          },
+          "vAxis": {
+            "x": 0,
+            "y": 1,
+            "z": 0
+          },
+          "normal": {
+            "x": 0,
+            "y": 0,
+            "z": 1
+          }
+        }
+      },
+      "entities": [
+        {
+          "id": "left_pad_ref_horizontal_start",
+          "type": "point",
+          "x": -48,
+          "y": -32,
+          "construction": true
+        },
+        {
+          "id": "left_pad_ref_horizontal_end",
+          "type": "point",
+          "x": 48,
+          "y": -32,
+          "construction": true
+        },
+        {
+          "id": "left_pad_ref_vertical_start",
+          "type": "point",
+          "x": -48,
+          "y": -32,
+          "construction": true
+        },
+        {
+          "id": "left_pad_ref_vertical_end",
+          "type": "point",
+          "x": -48,
+          "y": 32,
+          "construction": true
+        },
+        {
+          "id": "left_pad_ref_bottom",
+          "type": "line",
+          "p0": "left_pad_ref_horizontal_start",
+          "p1": "left_pad_ref_horizontal_end",
+          "construction": true
+        },
+        {
+          "id": "left_pad_ref_left",
+          "type": "line",
+          "p0": "left_pad_ref_vertical_start",
+          "p1": "left_pad_ref_vertical_end",
+          "construction": true
+        },
+        {
+          "id": "left_edge_profile_1_p0",
+          "type": "point",
+          "x": -48,
+          "y": -32
+        },
+        {
+          "id": "left_edge_profile_1_p1",
+          "type": "point",
+          "x": -18,
+          "y": -32
+        },
+        {
+          "id": "left_edge_profile_1_p2",
+          "type": "point",
+          "x": -18,
+          "y": -12,
+          "construction": true
+        },
+        {
+          "id": "left_edge_profile_1_p3",
+          "type": "point",
+          "x": -48,
+          "y": -12
+        },
+        {
+          "id": "left_edge_profile_1_bottom",
+          "type": "line",
+          "p0": "left_edge_profile_1_p0",
+          "p1": "left_edge_profile_1_p1"
+        },
+        {
+          "id": "left_edge_profile_1_right",
+          "type": "line",
+          "p0": "left_edge_profile_1_p1",
+          "p1": "left_pad_outer_fillet_p_2"
+        },
+        {
+          "id": "left_edge_profile_1_top",
+          "type": "line",
+          "p0": "left_pad_outer_fillet_p_1",
+          "p1": "left_edge_profile_1_p3"
+        },
+        {
+          "id": "left_edge_profile_1_left",
+          "type": "line",
+          "p0": "left_edge_profile_1_p3",
+          "p1": "left_edge_profile_1_p0"
+        },
+        {
+          "id": "left_pad_outer_fillet_p_1",
+          "type": "point",
+          "x": -23,
+          "y": -12
+        },
+        {
+          "id": "left_pad_outer_fillet_p_2",
+          "type": "point",
+          "x": -18,
+          "y": -17
+        },
+        {
+          "id": "left_pad_outer_fillet_center_1",
+          "type": "point",
+          "x": -23,
+          "y": -17,
+          "construction": true
+        },
+        {
+          "id": "left_pad_outer_fillet_radial_1",
+          "type": "line",
+          "name": "Fillet radius",
+          "p0": "left_pad_outer_fillet_center_1",
+          "p1": "left_pad_outer_fillet_p_1",
+          "construction": true
+        },
+        {
+          "id": "left_pad_outer_fillet_radial_2",
+          "type": "line",
+          "name": "Fillet radius",
+          "p0": "left_pad_outer_fillet_center_1",
+          "p1": "left_pad_outer_fillet_p_2",
+          "construction": true
+        },
+        {
+          "id": "left_pad_outer_fillet_arc_1",
+          "type": "arc",
+          "name": "Fillet",
+          "center": "left_pad_outer_fillet_center_1",
+          "r": {
+            "param": "left_pad_outer_fillet_radius_1"
+          },
+          "a0": 90,
+          "a1": 0
+        }
+      ],
+      "constraints": [
+        {
+          "type": "fixed",
+          "point": "left_pad_ref_horizontal_start"
+        },
+        {
+          "type": "fixed",
+          "point": "left_pad_ref_horizontal_end"
+        },
+        {
+          "type": "fixed",
+          "point": "left_pad_ref_vertical_start"
+        },
+        {
+          "type": "fixed",
+          "point": "left_pad_ref_vertical_end"
+        },
+        {
+          "type": "fixed",
+          "point": "left_edge_profile_1_p0"
+        },
+        {
+          "type": "horizontal",
+          "line": "left_edge_profile_1_bottom"
+        },
+        {
+          "type": "horizontal",
+          "line": "left_edge_profile_1_top"
+        },
+        {
+          "type": "vertical",
+          "line": "left_edge_profile_1_left"
+        },
+        {
+          "type": "vertical",
+          "line": "left_edge_profile_1_right"
+        },
+        {
+          "type": "distance",
+          "a": "left_edge_profile_1_p0",
+          "b": "left_edge_profile_1_p1",
+          "d": {
+            "param": "left_edge_profile_1_width"
+          }
+        },
+        {
+          "type": "distance",
+          "a": "left_edge_profile_1_p0",
+          "b": "left_edge_profile_1_p3",
+          "d": {
+            "param": "left_edge_profile_1_height"
+          }
+        },
+        {
+          "type": "line_coincident",
+          "a": "left_edge_profile_1_bottom",
+          "b": "left_pad_ref_bottom"
+        },
+        {
+          "type": "line_coincident",
+          "a": "left_edge_profile_1_left",
+          "b": "left_pad_ref_left"
+        },
+        {
+          "type": "point_on_line",
+          "point": "left_edge_profile_1_p2",
+          "line": "left_edge_profile_1_top"
+        },
+        {
+          "type": "point_on_line",
+          "point": "left_edge_profile_1_p2",
+          "line": "left_edge_profile_1_right"
+        },
+        {
+          "type": "radius",
+          "circle": "left_pad_outer_fillet_arc_1",
+          "r": {
+            "param": "left_pad_outer_fillet_radius_1"
+          }
+        },
+        {
+          "type": "point_on_circle",
+          "point": "left_pad_outer_fillet_p_1",
+          "circle": "left_pad_outer_fillet_arc_1"
+        },
+        {
+          "type": "point_on_circle",
+          "point": "left_pad_outer_fillet_p_2",
+          "circle": "left_pad_outer_fillet_arc_1"
+        },
+        {
+          "type": "perpendicular",
+          "a": "left_edge_profile_1_top",
+          "b": "left_pad_outer_fillet_radial_1"
+        },
+        {
+          "type": "perpendicular",
+          "a": "left_edge_profile_1_right",
+          "b": "left_pad_outer_fillet_radial_2"
+        }
+      ]
+    },
+    {
+      "id": "sk_right_edge_pad",
+      "name": "Right Edge-Coincident Pad",
+      "plane": {
+        "kind": "face",
+        "name": "Plate End Face Plane",
+        "feature": "feat_base_extrude",
+        "body": "body_plate",
+        "face": "face_plate_end",
+        "orientation": "aligned",
+        "frame": {
+          "origin": {
+            "x": 48,
+            "y": 32,
+            "z": 12
+          },
+          "uAxis": {
+            "x": 1,
+            "y": 0,
+            "z": 0
+          },
+          "vAxis": {
+            "x": 0,
+            "y": 1,
+            "z": 0
+          },
+          "normal": {
+            "x": 0,
+            "y": 0,
+            "z": 1
+          }
+        }
+      },
+      "entities": [
+        {
+          "id": "right_pad_ref_horizontal_start",
+          "type": "point",
+          "x": -48,
+          "y": 32,
+          "construction": true
+        },
+        {
+          "id": "right_pad_ref_horizontal_end",
+          "type": "point",
+          "x": 48,
+          "y": 32,
+          "construction": true
+        },
+        {
+          "id": "right_pad_ref_vertical_start",
+          "type": "point",
+          "x": 48,
+          "y": -32,
+          "construction": true
+        },
+        {
+          "id": "right_pad_ref_vertical_end",
+          "type": "point",
+          "x": 48,
+          "y": 32,
+          "construction": true
+        },
+        {
+          "id": "right_pad_ref_top",
+          "type": "line",
+          "p0": "right_pad_ref_horizontal_start",
+          "p1": "right_pad_ref_horizontal_end",
+          "construction": true
+        },
+        {
+          "id": "right_pad_ref_right",
+          "type": "line",
+          "p0": "right_pad_ref_vertical_start",
+          "p1": "right_pad_ref_vertical_end",
+          "construction": true
+        },
+        {
+          "id": "right_edge_profile_1_p0",
+          "type": "point",
+          "x": 18,
+          "y": 12,
+          "construction": true
+        },
+        {
+          "id": "right_edge_profile_1_p1",
+          "type": "point",
+          "x": 48,
+          "y": 12
+        },
+        {
+          "id": "right_edge_profile_1_p2",
+          "type": "point",
+          "x": 48,
+          "y": 32
+        },
+        {
+          "id": "right_edge_profile_1_p3",
+          "type": "point",
+          "x": 18,
+          "y": 32
+        },
+        {
+          "id": "right_edge_profile_1_bottom",
+          "type": "line",
+          "p0": "right_pad_outer_fillet_p_1",
+          "p1": "right_edge_profile_1_p1"
+        },
+        {
+          "id": "right_edge_profile_1_right",
+          "type": "line",
+          "p0": "right_edge_profile_1_p1",
+          "p1": "right_edge_profile_1_p2"
+        },
+        {
+          "id": "right_edge_profile_1_top",
+          "type": "line",
+          "p0": "right_edge_profile_1_p2",
+          "p1": "right_edge_profile_1_p3"
+        },
+        {
+          "id": "right_edge_profile_1_left",
+          "type": "line",
+          "p0": "right_edge_profile_1_p3",
+          "p1": "right_pad_outer_fillet_p_2"
+        },
+        {
+          "id": "right_pad_outer_fillet_p_1",
+          "type": "point",
+          "x": 23,
+          "y": 12
+        },
+        {
+          "id": "right_pad_outer_fillet_p_2",
+          "type": "point",
+          "x": 18,
+          "y": 17
+        },
+        {
+          "id": "right_pad_outer_fillet_center_1",
+          "type": "point",
+          "x": 23,
+          "y": 17,
+          "construction": true
+        },
+        {
+          "id": "right_pad_outer_fillet_radial_1",
+          "type": "line",
+          "name": "Fillet radius",
+          "p0": "right_pad_outer_fillet_center_1",
+          "p1": "right_pad_outer_fillet_p_1",
+          "construction": true
+        },
+        {
+          "id": "right_pad_outer_fillet_radial_2",
+          "type": "line",
+          "name": "Fillet radius",
+          "p0": "right_pad_outer_fillet_center_1",
+          "p1": "right_pad_outer_fillet_p_2",
+          "construction": true
+        },
+        {
+          "id": "right_pad_outer_fillet_arc_1",
+          "type": "arc",
+          "name": "Fillet",
+          "center": "right_pad_outer_fillet_center_1",
+          "r": {
+            "param": "right_pad_outer_fillet_radius_1"
+          },
+          "a0": -90,
+          "a1": -180
+        }
+      ],
+      "constraints": [
+        {
+          "type": "fixed",
+          "point": "right_pad_ref_horizontal_start"
+        },
+        {
+          "type": "fixed",
+          "point": "right_pad_ref_horizontal_end"
+        },
+        {
+          "type": "fixed",
+          "point": "right_pad_ref_vertical_start"
+        },
+        {
+          "type": "fixed",
+          "point": "right_pad_ref_vertical_end"
+        },
+        {
+          "type": "fixed",
+          "point": "right_edge_profile_1_p0"
+        },
+        {
+          "type": "horizontal",
+          "line": "right_edge_profile_1_bottom"
+        },
+        {
+          "type": "horizontal",
+          "line": "right_edge_profile_1_top"
+        },
+        {
+          "type": "vertical",
+          "line": "right_edge_profile_1_left"
+        },
+        {
+          "type": "vertical",
+          "line": "right_edge_profile_1_right"
+        },
+        {
+          "type": "distance",
+          "a": "right_edge_profile_1_p0",
+          "b": "right_edge_profile_1_p1",
+          "d": {
+            "param": "right_edge_profile_1_width"
+          }
+        },
+        {
+          "type": "distance",
+          "a": "right_edge_profile_1_p0",
+          "b": "right_edge_profile_1_p3",
+          "d": {
+            "param": "right_edge_profile_1_height"
+          }
+        },
+        {
+          "type": "line_coincident",
+          "a": "right_edge_profile_1_top",
+          "b": "right_pad_ref_top"
+        },
+        {
+          "type": "line_coincident",
+          "a": "right_edge_profile_1_right",
+          "b": "right_pad_ref_right"
+        },
+        {
+          "type": "point_on_line",
+          "point": "right_edge_profile_1_p0",
+          "line": "right_edge_profile_1_bottom"
+        },
+        {
+          "type": "point_on_line",
+          "point": "right_edge_profile_1_p0",
+          "line": "right_edge_profile_1_left"
+        },
+        {
+          "type": "radius",
+          "circle": "right_pad_outer_fillet_arc_1",
+          "r": {
+            "param": "right_pad_outer_fillet_radius_1"
+          }
+        },
+        {
+          "type": "point_on_circle",
+          "point": "right_pad_outer_fillet_p_1",
+          "circle": "right_pad_outer_fillet_arc_1"
+        },
+        {
+          "type": "point_on_circle",
+          "point": "right_pad_outer_fillet_p_2",
+          "circle": "right_pad_outer_fillet_arc_1"
+        },
+        {
+          "type": "perpendicular",
+          "a": "right_edge_profile_1_bottom",
+          "b": "right_pad_outer_fillet_radial_1"
+        },
+        {
+          "type": "perpendicular",
+          "a": "right_edge_profile_1_left",
+          "b": "right_pad_outer_fillet_radial_2"
+        }
+      ]
+    },
+    {
+      "id": "sk_central_boss",
+      "name": "Central Bore Boss",
+      "plane": {
+        "kind": "face",
+        "name": "Plate End Face Plane",
+        "feature": "feat_base_extrude",
+        "body": "body_plate",
+        "face": "face_plate_end",
+        "orientation": "aligned",
+        "frame": {
+          "origin": {
+            "x": 48,
+            "y": 32,
+            "z": 12
+          },
+          "uAxis": {
+            "x": 1,
+            "y": 0,
+            "z": 0
+          },
+          "vAxis": {
+            "x": 0,
+            "y": 1,
+            "z": 0
+          },
+          "normal": {
+            "x": 0,
+            "y": 0,
+            "z": 1
+          }
+        }
+      },
+      "entities": [
+        {
+          "id": "central_boss_profile_1_center",
+          "type": "point",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "central_boss_profile_1_circle",
+          "type": "circle",
+          "center": "central_boss_profile_1_center",
+          "r": {
+            "param": "central_boss_profile_1_radius"
+          }
+        }
+      ],
+      "constraints": [
+        {
+          "type": "fixed",
+          "point": "central_boss_profile_1_center"
+        },
+        {
+          "type": "radius",
+          "circle": "central_boss_profile_1_circle",
+          "r": {
+            "param": "central_boss_profile_1_radius"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sk_concentric_bores",
+      "name": "Concentric Counterbore and Through-Bore",
+      "plane": {
+        "kind": "face",
+        "name": "Central Bore Boss End Face Plane",
+        "feature": "feat_central_boss_4_extrude",
+        "body": "body_plate",
+        "face": "face_central_boss_4_end",
+        "orientation": "aligned",
+        "frame": {
+          "origin": {
+            "x": 48,
+            "y": 32,
+            "z": 26
+          },
+          "uAxis": {
+            "x": 1,
+            "y": 0,
+            "z": 0
+          },
+          "vAxis": {
+            "x": 0,
+            "y": 1,
+            "z": 0
+          },
+          "normal": {
+            "x": 0,
+            "y": 0,
+            "z": 1
+          }
+        }
+      },
+      "entities": [
+        {
+          "id": "counterbore_profile_1_center",
+          "type": "point",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "counterbore_profile_1_circle",
+          "type": "circle",
+          "center": "counterbore_profile_1_center",
+          "r": {
+            "param": "counterbore_profile_1_radius"
+          }
+        },
+        {
+          "id": "through_bore_profile_2_center",
+          "type": "point",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": "through_bore_profile_2_circle",
+          "type": "circle",
+          "center": "through_bore_profile_2_center",
+          "r": {
+            "param": "through_bore_profile_2_radius"
+          }
+        }
+      ],
+      "constraints": [
+        {
+          "type": "fixed",
+          "point": "counterbore_profile_1_center"
+        },
+        {
+          "type": "radius",
+          "circle": "counterbore_profile_1_circle",
+          "r": {
+            "param": "counterbore_profile_1_radius"
+          }
+        },
+        {
+          "type": "fixed",
+          "point": "through_bore_profile_2_center"
+        },
+        {
+          "type": "radius",
+          "circle": "through_bore_profile_2_circle",
+          "r": {
+            "param": "through_bore_profile_2_radius"
+          }
+        },
+        {
+          "type": "concentric",
+          "a": "counterbore_profile_1_circle",
+          "b": "through_bore_profile_2_circle"
+        }
+      ]
+    },
+    {
+      "id": "sk_top_round_hole",
+      "name": "Top Circular Through-Hole",
+      "plane": {
+        "kind": "face",
+        "name": "Plate End Face Plane",
+        "feature": "feat_base_extrude",
+        "body": "body_plate",
+        "face": "face_plate_end",
+        "orientation": "aligned",
+        "frame": {
+          "origin": {
+            "x": 48,
+            "y": 32,
+            "z": 12
+          },
+          "uAxis": {
+            "x": 1,
+            "y": 0,
+            "z": 0
+          },
+          "vAxis": {
+            "x": 0,
+            "y": 1,
+            "z": 0
+          },
+          "normal": {
+            "x": 0,
+            "y": 0,
+            "z": 1
+          }
+        }
+      },
+      "entities": [
+        {
+          "id": "top_round_hole_1_center",
+          "type": "point",
+          "x": -28,
+          "y": 10
+        },
+        {
+          "id": "top_round_hole_1_circle",
+          "type": "circle",
+          "center": "top_round_hole_1_center",
+          "r": {
+            "param": "top_round_hole_1_radius"
+          }
+        }
+      ],
+      "constraints": [
+        {
+          "type": "fixed",
+          "point": "top_round_hole_1_center"
+        },
+        {
+          "type": "radius",
+          "circle": "top_round_hole_1_circle",
+          "r": {
+            "param": "top_round_hole_1_radius"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sk_top_rounded_slot",
+      "name": "Top Filleted-Rectangle Through-Slot",
+      "plane": {
+        "kind": "face",
+        "name": "Plate End Face Plane",
+        "feature": "feat_base_extrude",
+        "body": "body_plate",
+        "face": "face_plate_end",
+        "orientation": "aligned",
+        "frame": {
+          "origin": {
+            "x": 48,
+            "y": 32,
+            "z": 12
+          },
+          "uAxis": {
+            "x": 1,
+            "y": 0,
+            "z": 0
+          },
+          "vAxis": {
+            "x": 0,
+            "y": 1,
+            "z": 0
+          },
+          "normal": {
+            "x": 0,
+            "y": 0,
+            "z": 1
+          }
+        }
+      },
+      "entities": [
+        {
+          "id": "top_slot_profile_1_p0",
+          "type": "point",
+          "x": 12,
+          "y": -24,
+          "construction": true
+        },
+        {
+          "id": "top_slot_profile_1_p1",
+          "type": "point",
+          "x": 36,
+          "y": -24,
+          "construction": true
+        },
+        {
+          "id": "top_slot_profile_1_p2",
+          "type": "point",
+          "x": 36,
+          "y": -12,
+          "construction": true
+        },
+        {
+          "id": "top_slot_profile_1_p3",
+          "type": "point",
+          "x": 12,
+          "y": -12,
+          "construction": true
+        },
+        {
+          "id": "top_slot_profile_1_bottom",
+          "type": "line",
+          "p0": "top_slot_bottom_left_p_2",
+          "p1": "top_slot_bottom_right_p_1"
+        },
+        {
+          "id": "top_slot_profile_1_right",
+          "type": "line",
+          "p0": "top_slot_bottom_right_p_2",
+          "p1": "top_slot_top_right_p_1"
+        },
+        {
+          "id": "top_slot_profile_1_top",
+          "type": "line",
+          "p0": "top_slot_top_right_p_2",
+          "p1": "top_slot_top_left_p_1"
+        },
+        {
+          "id": "top_slot_profile_1_left",
+          "type": "line",
+          "p0": "top_slot_top_left_p_2",
+          "p1": "top_slot_bottom_left_p_1"
+        },
+        {
+          "id": "top_slot_bottom_right_p_1",
+          "type": "point",
+          "x": 33,
+          "y": -24
+        },
+        {
+          "id": "top_slot_bottom_right_p_2",
+          "type": "point",
+          "x": 36,
+          "y": -21
+        },
+        {
+          "id": "top_slot_bottom_right_center_1",
+          "type": "point",
+          "x": 33,
+          "y": -21,
+          "construction": true
+        },
+        {
+          "id": "top_slot_bottom_right_radial_1",
+          "type": "line",
+          "name": "Fillet radius",
+          "p0": "top_slot_bottom_right_center_1",
+          "p1": "top_slot_bottom_right_p_1",
+          "construction": true
+        },
+        {
+          "id": "top_slot_bottom_right_radial_2",
+          "type": "line",
+          "name": "Fillet radius",
+          "p0": "top_slot_bottom_right_center_1",
+          "p1": "top_slot_bottom_right_p_2",
+          "construction": true
+        },
+        {
+          "id": "top_slot_bottom_right_arc_1",
+          "type": "arc",
+          "name": "Fillet",
+          "center": "top_slot_bottom_right_center_1",
+          "r": {
+            "param": "top_slot_bottom_right_radius_1"
+          },
+          "a0": -90,
+          "a1": 0
+        },
+        {
+          "id": "top_slot_top_right_p_1",
+          "type": "point",
+          "x": 36,
+          "y": -15
+        },
+        {
+          "id": "top_slot_top_right_p_2",
+          "type": "point",
+          "x": 33,
+          "y": -12
+        },
+        {
+          "id": "top_slot_top_right_center_1",
+          "type": "point",
+          "x": 33,
+          "y": -15,
+          "construction": true
+        },
+        {
+          "id": "top_slot_top_right_radial_1",
+          "type": "line",
+          "name": "Fillet radius",
+          "p0": "top_slot_top_right_center_1",
+          "p1": "top_slot_top_right_p_1",
+          "construction": true
+        },
+        {
+          "id": "top_slot_top_right_radial_2",
+          "type": "line",
+          "name": "Fillet radius",
+          "p0": "top_slot_top_right_center_1",
+          "p1": "top_slot_top_right_p_2",
+          "construction": true
+        },
+        {
+          "id": "top_slot_top_right_arc_1",
+          "type": "arc",
+          "name": "Fillet",
+          "center": "top_slot_top_right_center_1",
+          "r": {
+            "param": "top_slot_top_right_radius_1"
+          },
+          "a0": 0,
+          "a1": 90
+        },
+        {
+          "id": "top_slot_top_left_p_1",
+          "type": "point",
+          "x": 15,
+          "y": -12
+        },
+        {
+          "id": "top_slot_top_left_p_2",
+          "type": "point",
+          "x": 12,
+          "y": -15
+        },
+        {
+          "id": "top_slot_top_left_center_1",
+          "type": "point",
+          "x": 15,
+          "y": -15,
+          "construction": true
+        },
+        {
+          "id": "top_slot_top_left_radial_1",
+          "type": "line",
+          "name": "Fillet radius",
+          "p0": "top_slot_top_left_center_1",
+          "p1": "top_slot_top_left_p_1",
+          "construction": true
+        },
+        {
+          "id": "top_slot_top_left_radial_2",
+          "type": "line",
+          "name": "Fillet radius",
+          "p0": "top_slot_top_left_center_1",
+          "p1": "top_slot_top_left_p_2",
+          "construction": true
+        },
+        {
+          "id": "top_slot_top_left_arc_1",
+          "type": "arc",
+          "name": "Fillet",
+          "center": "top_slot_top_left_center_1",
+          "r": {
+            "param": "top_slot_top_left_radius_1"
+          },
+          "a0": 90,
+          "a1": 180
+        },
+        {
+          "id": "top_slot_bottom_left_p_1",
+          "type": "point",
+          "x": 12,
+          "y": -21
+        },
+        {
+          "id": "top_slot_bottom_left_p_2",
+          "type": "point",
+          "x": 15,
+          "y": -24
+        },
+        {
+          "id": "top_slot_bottom_left_center_1",
+          "type": "point",
+          "x": 15,
+          "y": -21,
+          "construction": true
+        },
+        {
+          "id": "top_slot_bottom_left_radial_1",
+          "type": "line",
+          "name": "Fillet radius",
+          "p0": "top_slot_bottom_left_center_1",
+          "p1": "top_slot_bottom_left_p_1",
+          "construction": true
+        },
+        {
+          "id": "top_slot_bottom_left_radial_2",
+          "type": "line",
+          "name": "Fillet radius",
+          "p0": "top_slot_bottom_left_center_1",
+          "p1": "top_slot_bottom_left_p_2",
+          "construction": true
+        },
+        {
+          "id": "top_slot_bottom_left_arc_1",
+          "type": "arc",
+          "name": "Fillet",
+          "center": "top_slot_bottom_left_center_1",
+          "r": {
+            "param": "top_slot_bottom_left_radius_1"
+          },
+          "a0": 180,
+          "a1": 270
+        }
+      ],
+      "constraints": [
+        {
+          "type": "fixed",
+          "point": "top_slot_profile_1_p0"
+        },
+        {
+          "type": "horizontal",
+          "line": "top_slot_profile_1_bottom"
+        },
+        {
+          "type": "horizontal",
+          "line": "top_slot_profile_1_top"
+        },
+        {
+          "type": "vertical",
+          "line": "top_slot_profile_1_left"
+        },
+        {
+          "type": "vertical",
+          "line": "top_slot_profile_1_right"
+        },
+        {
+          "type": "distance",
+          "a": "top_slot_profile_1_p0",
+          "b": "top_slot_profile_1_p1",
+          "d": {
+            "param": "top_slot_profile_1_width"
+          }
+        },
+        {
+          "type": "distance",
+          "a": "top_slot_profile_1_p0",
+          "b": "top_slot_profile_1_p3",
+          "d": {
+            "param": "top_slot_profile_1_height"
+          }
+        },
+        {
+          "type": "point_on_line",
+          "point": "top_slot_profile_1_p1",
+          "line": "top_slot_profile_1_bottom"
+        },
+        {
+          "type": "point_on_line",
+          "point": "top_slot_profile_1_p1",
+          "line": "top_slot_profile_1_right"
+        },
+        {
+          "type": "radius",
+          "circle": "top_slot_bottom_right_arc_1",
+          "r": {
+            "param": "top_slot_bottom_right_radius_1"
+          }
+        },
+        {
+          "type": "point_on_circle",
+          "point": "top_slot_bottom_right_p_1",
+          "circle": "top_slot_bottom_right_arc_1"
+        },
+        {
+          "type": "point_on_circle",
+          "point": "top_slot_bottom_right_p_2",
+          "circle": "top_slot_bottom_right_arc_1"
+        },
+        {
+          "type": "perpendicular",
+          "a": "top_slot_profile_1_bottom",
+          "b": "top_slot_bottom_right_radial_1"
+        },
+        {
+          "type": "perpendicular",
+          "a": "top_slot_profile_1_right",
+          "b": "top_slot_bottom_right_radial_2"
+        },
+        {
+          "type": "point_on_line",
+          "point": "top_slot_profile_1_p2",
+          "line": "top_slot_profile_1_right"
+        },
+        {
+          "type": "point_on_line",
+          "point": "top_slot_profile_1_p2",
+          "line": "top_slot_profile_1_top"
+        },
+        {
+          "type": "radius",
+          "circle": "top_slot_top_right_arc_1",
+          "r": {
+            "param": "top_slot_top_right_radius_1"
+          }
+        },
+        {
+          "type": "point_on_circle",
+          "point": "top_slot_top_right_p_1",
+          "circle": "top_slot_top_right_arc_1"
+        },
+        {
+          "type": "point_on_circle",
+          "point": "top_slot_top_right_p_2",
+          "circle": "top_slot_top_right_arc_1"
+        },
+        {
+          "type": "perpendicular",
+          "a": "top_slot_profile_1_right",
+          "b": "top_slot_top_right_radial_1"
+        },
+        {
+          "type": "perpendicular",
+          "a": "top_slot_profile_1_top",
+          "b": "top_slot_top_right_radial_2"
+        },
+        {
+          "type": "point_on_line",
+          "point": "top_slot_profile_1_p3",
+          "line": "top_slot_profile_1_top"
+        },
+        {
+          "type": "point_on_line",
+          "point": "top_slot_profile_1_p3",
+          "line": "top_slot_profile_1_left"
+        },
+        {
+          "type": "radius",
+          "circle": "top_slot_top_left_arc_1",
+          "r": {
+            "param": "top_slot_top_left_radius_1"
+          }
+        },
+        {
+          "type": "point_on_circle",
+          "point": "top_slot_top_left_p_1",
+          "circle": "top_slot_top_left_arc_1"
+        },
+        {
+          "type": "point_on_circle",
+          "point": "top_slot_top_left_p_2",
+          "circle": "top_slot_top_left_arc_1"
+        },
+        {
+          "type": "perpendicular",
+          "a": "top_slot_profile_1_top",
+          "b": "top_slot_top_left_radial_1"
+        },
+        {
+          "type": "perpendicular",
+          "a": "top_slot_profile_1_left",
+          "b": "top_slot_top_left_radial_2"
+        },
+        {
+          "type": "point_on_line",
+          "point": "top_slot_profile_1_p0",
+          "line": "top_slot_profile_1_left"
+        },
+        {
+          "type": "point_on_line",
+          "point": "top_slot_profile_1_p0",
+          "line": "top_slot_profile_1_bottom"
+        },
+        {
+          "type": "radius",
+          "circle": "top_slot_bottom_left_arc_1",
+          "r": {
+            "param": "top_slot_bottom_left_radius_1"
+          }
+        },
+        {
+          "type": "point_on_circle",
+          "point": "top_slot_bottom_left_p_1",
+          "circle": "top_slot_bottom_left_arc_1"
+        },
+        {
+          "type": "point_on_circle",
+          "point": "top_slot_bottom_left_p_2",
+          "circle": "top_slot_bottom_left_arc_1"
+        },
+        {
+          "type": "perpendicular",
+          "a": "top_slot_profile_1_left",
+          "b": "top_slot_bottom_left_radial_1"
+        },
+        {
+          "type": "perpendicular",
+          "a": "top_slot_profile_1_bottom",
+          "b": "top_slot_bottom_left_radial_2"
+        }
+      ]
+    },
+    {
+      "id": "sk_cross_round_hole",
+      "name": "X-Axis Circular Through-Hole",
+      "plane": {
+        "kind": "face",
+        "name": "Plate Right Side Face Plane",
+        "feature": "feat_base_extrude",
+        "body": "body_plate",
+        "face": "face_plate_right",
+        "orientation": "aligned",
+        "frame": {
+          "origin": {
+            "x": 96,
+            "y": 32,
+            "z": 6
+          },
+          "uAxis": {
+            "x": 0,
+            "y": 1,
+            "z": 0
+          },
+          "vAxis": {
+            "x": 0,
+            "y": 0,
+            "z": 1
+          },
+          "normal": {
+            "x": 1,
+            "y": 0,
+            "z": 0
+          }
+        }
+      },
+      "entities": [
+        {
+          "id": "cross_round_hole_1_center",
+          "type": "point",
+          "x": -12,
+          "y": 0
+        },
+        {
+          "id": "cross_round_hole_1_circle",
+          "type": "circle",
+          "center": "cross_round_hole_1_center",
+          "r": {
+            "param": "cross_round_hole_1_radius"
+          }
+        }
+      ],
+      "constraints": [
+        {
+          "type": "fixed",
+          "point": "cross_round_hole_1_center"
+        },
+        {
+          "type": "radius",
+          "circle": "cross_round_hole_1_circle",
+          "r": {
+            "param": "cross_round_hole_1_radius"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sk_cross_rounded_slot",
+      "name": "Y-Axis Filleted-Rectangle Through-Slot",
+      "plane": {
+        "kind": "face",
+        "name": "Plate Top Side Face Plane",
+        "feature": "feat_base_extrude",
+        "body": "body_plate",
+        "face": "face_plate_top",
+        "orientation": "aligned",
+        "frame": {
+          "origin": {
+            "x": 48,
+            "y": 64,
+            "z": 6
+          },
+          "uAxis": {
+            "x": -1,
+            "y": 0,
+            "z": 0
+          },
+          "vAxis": {
+            "x": 0,
+            "y": 0,
+            "z": 1
+          },
+          "normal": {
+            "x": 0,
+            "y": 1,
+            "z": 0
+          }
+        }
+      },
+      "entities": [
+        {
+          "id": "cross_slot_profile_1_p0",
+          "type": "point",
+          "x": -12,
+          "y": -4,
+          "construction": true
+        },
+        {
+          "id": "cross_slot_profile_1_p1",
+          "type": "point",
+          "x": 12,
+          "y": -4,
+          "construction": true
+        },
+        {
+          "id": "cross_slot_profile_1_p2",
+          "type": "point",
+          "x": 12,
+          "y": 4,
+          "construction": true
+        },
+        {
+          "id": "cross_slot_profile_1_p3",
+          "type": "point",
+          "x": -12,
+          "y": 4,
+          "construction": true
+        },
+        {
+          "id": "cross_slot_profile_1_bottom",
+          "type": "line",
+          "p0": "cross_slot_bottom_left_p_2",
+          "p1": "cross_slot_bottom_right_p_1"
+        },
+        {
+          "id": "cross_slot_profile_1_right",
+          "type": "line",
+          "p0": "cross_slot_bottom_right_p_2",
+          "p1": "cross_slot_top_right_p_1"
+        },
+        {
+          "id": "cross_slot_profile_1_top",
+          "type": "line",
+          "p0": "cross_slot_top_right_p_2",
+          "p1": "cross_slot_top_left_p_1"
+        },
+        {
+          "id": "cross_slot_profile_1_left",
+          "type": "line",
+          "p0": "cross_slot_top_left_p_2",
+          "p1": "cross_slot_bottom_left_p_1"
+        },
+        {
+          "id": "cross_slot_bottom_right_p_1",
+          "type": "point",
+          "x": 10,
+          "y": -4
+        },
+        {
+          "id": "cross_slot_bottom_right_p_2",
+          "type": "point",
+          "x": 12,
+          "y": -2
+        },
+        {
+          "id": "cross_slot_bottom_right_center_1",
+          "type": "point",
+          "x": 10,
+          "y": -2,
+          "construction": true
+        },
+        {
+          "id": "cross_slot_bottom_right_radial_1",
+          "type": "line",
+          "name": "Fillet radius",
+          "p0": "cross_slot_bottom_right_center_1",
+          "p1": "cross_slot_bottom_right_p_1",
+          "construction": true
+        },
+        {
+          "id": "cross_slot_bottom_right_radial_2",
+          "type": "line",
+          "name": "Fillet radius",
+          "p0": "cross_slot_bottom_right_center_1",
+          "p1": "cross_slot_bottom_right_p_2",
+          "construction": true
+        },
+        {
+          "id": "cross_slot_bottom_right_arc_1",
+          "type": "arc",
+          "name": "Fillet",
+          "center": "cross_slot_bottom_right_center_1",
+          "r": {
+            "param": "cross_slot_bottom_right_radius_1"
+          },
+          "a0": -90,
+          "a1": 0
+        },
+        {
+          "id": "cross_slot_top_right_p_1",
+          "type": "point",
+          "x": 12,
+          "y": 2
+        },
+        {
+          "id": "cross_slot_top_right_p_2",
+          "type": "point",
+          "x": 10,
+          "y": 4
+        },
+        {
+          "id": "cross_slot_top_right_center_1",
+          "type": "point",
+          "x": 10,
+          "y": 2,
+          "construction": true
+        },
+        {
+          "id": "cross_slot_top_right_radial_1",
+          "type": "line",
+          "name": "Fillet radius",
+          "p0": "cross_slot_top_right_center_1",
+          "p1": "cross_slot_top_right_p_1",
+          "construction": true
+        },
+        {
+          "id": "cross_slot_top_right_radial_2",
+          "type": "line",
+          "name": "Fillet radius",
+          "p0": "cross_slot_top_right_center_1",
+          "p1": "cross_slot_top_right_p_2",
+          "construction": true
+        },
+        {
+          "id": "cross_slot_top_right_arc_1",
+          "type": "arc",
+          "name": "Fillet",
+          "center": "cross_slot_top_right_center_1",
+          "r": {
+            "param": "cross_slot_top_right_radius_1"
+          },
+          "a0": 0,
+          "a1": 90
+        },
+        {
+          "id": "cross_slot_top_left_p_1",
+          "type": "point",
+          "x": -10,
+          "y": 4
+        },
+        {
+          "id": "cross_slot_top_left_p_2",
+          "type": "point",
+          "x": -12,
+          "y": 2
+        },
+        {
+          "id": "cross_slot_top_left_center_1",
+          "type": "point",
+          "x": -10,
+          "y": 2,
+          "construction": true
+        },
+        {
+          "id": "cross_slot_top_left_radial_1",
+          "type": "line",
+          "name": "Fillet radius",
+          "p0": "cross_slot_top_left_center_1",
+          "p1": "cross_slot_top_left_p_1",
+          "construction": true
+        },
+        {
+          "id": "cross_slot_top_left_radial_2",
+          "type": "line",
+          "name": "Fillet radius",
+          "p0": "cross_slot_top_left_center_1",
+          "p1": "cross_slot_top_left_p_2",
+          "construction": true
+        },
+        {
+          "id": "cross_slot_top_left_arc_1",
+          "type": "arc",
+          "name": "Fillet",
+          "center": "cross_slot_top_left_center_1",
+          "r": {
+            "param": "cross_slot_top_left_radius_1"
+          },
+          "a0": 90,
+          "a1": 180
+        },
+        {
+          "id": "cross_slot_bottom_left_p_1",
+          "type": "point",
+          "x": -12,
+          "y": -2
+        },
+        {
+          "id": "cross_slot_bottom_left_p_2",
+          "type": "point",
+          "x": -10,
+          "y": -4
+        },
+        {
+          "id": "cross_slot_bottom_left_center_1",
+          "type": "point",
+          "x": -10,
+          "y": -2,
+          "construction": true
+        },
+        {
+          "id": "cross_slot_bottom_left_radial_1",
+          "type": "line",
+          "name": "Fillet radius",
+          "p0": "cross_slot_bottom_left_center_1",
+          "p1": "cross_slot_bottom_left_p_1",
+          "construction": true
+        },
+        {
+          "id": "cross_slot_bottom_left_radial_2",
+          "type": "line",
+          "name": "Fillet radius",
+          "p0": "cross_slot_bottom_left_center_1",
+          "p1": "cross_slot_bottom_left_p_2",
+          "construction": true
+        },
+        {
+          "id": "cross_slot_bottom_left_arc_1",
+          "type": "arc",
+          "name": "Fillet",
+          "center": "cross_slot_bottom_left_center_1",
+          "r": {
+            "param": "cross_slot_bottom_left_radius_1"
+          },
+          "a0": 180,
+          "a1": 270
+        }
+      ],
+      "constraints": [
+        {
+          "type": "fixed",
+          "point": "cross_slot_profile_1_p0"
+        },
+        {
+          "type": "horizontal",
+          "line": "cross_slot_profile_1_bottom"
+        },
+        {
+          "type": "horizontal",
+          "line": "cross_slot_profile_1_top"
+        },
+        {
+          "type": "vertical",
+          "line": "cross_slot_profile_1_left"
+        },
+        {
+          "type": "vertical",
+          "line": "cross_slot_profile_1_right"
+        },
+        {
+          "type": "distance",
+          "a": "cross_slot_profile_1_p0",
+          "b": "cross_slot_profile_1_p1",
+          "d": {
+            "param": "cross_slot_profile_1_width"
+          }
+        },
+        {
+          "type": "distance",
+          "a": "cross_slot_profile_1_p0",
+          "b": "cross_slot_profile_1_p3",
+          "d": {
+            "param": "cross_slot_profile_1_height"
+          }
+        },
+        {
+          "type": "point_on_line",
+          "point": "cross_slot_profile_1_p1",
+          "line": "cross_slot_profile_1_bottom"
+        },
+        {
+          "type": "point_on_line",
+          "point": "cross_slot_profile_1_p1",
+          "line": "cross_slot_profile_1_right"
+        },
+        {
+          "type": "radius",
+          "circle": "cross_slot_bottom_right_arc_1",
+          "r": {
+            "param": "cross_slot_bottom_right_radius_1"
+          }
+        },
+        {
+          "type": "point_on_circle",
+          "point": "cross_slot_bottom_right_p_1",
+          "circle": "cross_slot_bottom_right_arc_1"
+        },
+        {
+          "type": "point_on_circle",
+          "point": "cross_slot_bottom_right_p_2",
+          "circle": "cross_slot_bottom_right_arc_1"
+        },
+        {
+          "type": "perpendicular",
+          "a": "cross_slot_profile_1_bottom",
+          "b": "cross_slot_bottom_right_radial_1"
+        },
+        {
+          "type": "perpendicular",
+          "a": "cross_slot_profile_1_right",
+          "b": "cross_slot_bottom_right_radial_2"
+        },
+        {
+          "type": "point_on_line",
+          "point": "cross_slot_profile_1_p2",
+          "line": "cross_slot_profile_1_right"
+        },
+        {
+          "type": "point_on_line",
+          "point": "cross_slot_profile_1_p2",
+          "line": "cross_slot_profile_1_top"
+        },
+        {
+          "type": "radius",
+          "circle": "cross_slot_top_right_arc_1",
+          "r": {
+            "param": "cross_slot_top_right_radius_1"
+          }
+        },
+        {
+          "type": "point_on_circle",
+          "point": "cross_slot_top_right_p_1",
+          "circle": "cross_slot_top_right_arc_1"
+        },
+        {
+          "type": "point_on_circle",
+          "point": "cross_slot_top_right_p_2",
+          "circle": "cross_slot_top_right_arc_1"
+        },
+        {
+          "type": "perpendicular",
+          "a": "cross_slot_profile_1_right",
+          "b": "cross_slot_top_right_radial_1"
+        },
+        {
+          "type": "perpendicular",
+          "a": "cross_slot_profile_1_top",
+          "b": "cross_slot_top_right_radial_2"
+        },
+        {
+          "type": "point_on_line",
+          "point": "cross_slot_profile_1_p3",
+          "line": "cross_slot_profile_1_top"
+        },
+        {
+          "type": "point_on_line",
+          "point": "cross_slot_profile_1_p3",
+          "line": "cross_slot_profile_1_left"
+        },
+        {
+          "type": "radius",
+          "circle": "cross_slot_top_left_arc_1",
+          "r": {
+            "param": "cross_slot_top_left_radius_1"
+          }
+        },
+        {
+          "type": "point_on_circle",
+          "point": "cross_slot_top_left_p_1",
+          "circle": "cross_slot_top_left_arc_1"
+        },
+        {
+          "type": "point_on_circle",
+          "point": "cross_slot_top_left_p_2",
+          "circle": "cross_slot_top_left_arc_1"
+        },
+        {
+          "type": "perpendicular",
+          "a": "cross_slot_profile_1_top",
+          "b": "cross_slot_top_left_radial_1"
+        },
+        {
+          "type": "perpendicular",
+          "a": "cross_slot_profile_1_left",
+          "b": "cross_slot_top_left_radial_2"
+        },
+        {
+          "type": "point_on_line",
+          "point": "cross_slot_profile_1_p0",
+          "line": "cross_slot_profile_1_left"
+        },
+        {
+          "type": "point_on_line",
+          "point": "cross_slot_profile_1_p0",
+          "line": "cross_slot_profile_1_bottom"
+        },
+        {
+          "type": "radius",
+          "circle": "cross_slot_bottom_left_arc_1",
+          "r": {
+            "param": "cross_slot_bottom_left_radius_1"
+          }
+        },
+        {
+          "type": "point_on_circle",
+          "point": "cross_slot_bottom_left_p_1",
+          "circle": "cross_slot_bottom_left_arc_1"
+        },
+        {
+          "type": "point_on_circle",
+          "point": "cross_slot_bottom_left_p_2",
+          "circle": "cross_slot_bottom_left_arc_1"
+        },
+        {
+          "type": "perpendicular",
+          "a": "cross_slot_profile_1_left",
+          "b": "cross_slot_bottom_left_radial_1"
+        },
+        {
+          "type": "perpendicular",
+          "a": "cross_slot_profile_1_bottom",
+          "b": "cross_slot_bottom_left_radial_2"
+        }
+      ]
+    }
+  ],
+  "features": [
+    {
+      "id": "feat_base_extrude",
+      "type": "extrude",
+      "sketch": "sk_profile",
+      "profile": {
+        "kind": "closed_loop",
+        "edges": [
+          "base_bottom_left_arc_1",
+          "l_bottom",
+          "base_bottom_right_arc_1",
+          "l_right",
+          "base_top_right_arc_1",
+          "l_top",
+          "base_top_left_arc_1",
+          "l_left"
+        ]
+      },
+      "distance": {
+        "param": "thickness"
+      },
+      "operation": "new_body",
+      "direction": "positive",
+      "resultBody": "body_plate",
+      "topology": {
+        "faces": [
+          {
+            "id": "face_plate_start",
+            "name": "Plate Start Face",
+            "role": "start_cap"
+          },
+          {
+            "id": "face_plate_end",
+            "name": "Plate End Face",
+            "role": "end_cap"
+          },
+          {
+            "id": "face_plate_bottom",
+            "name": "Plate Bottom Side Face",
+            "role": "side",
+            "profileEdge": "l_bottom"
+          },
+          {
+            "id": "face_plate_right",
+            "name": "Plate Right Side Face",
+            "role": "side",
+            "profileEdge": "l_right"
+          },
+          {
+            "id": "face_plate_top",
+            "name": "Plate Top Side Face",
+            "role": "side",
+            "profileEdge": "l_top"
+          },
+          {
+            "id": "face_plate_left",
+            "name": "Plate Left Side Face",
+            "role": "side",
+            "profileEdge": "l_left"
+          },
+          {
+            "id": "face_feat_base_extrude_base_bottom_right_arc_1",
+            "name": "Filleted Base Plate base_bottom_right_arc_1",
+            "role": "side",
+            "profileEdge": "base_bottom_right_arc_1"
+          },
+          {
+            "id": "face_feat_base_extrude_base_top_right_arc_1",
+            "name": "Filleted Base Plate base_top_right_arc_1",
+            "role": "side",
+            "profileEdge": "base_top_right_arc_1"
+          },
+          {
+            "id": "face_feat_base_extrude_base_top_left_arc_1",
+            "name": "Filleted Base Plate base_top_left_arc_1",
+            "role": "side",
+            "profileEdge": "base_top_left_arc_1"
+          },
+          {
+            "id": "face_feat_base_extrude_base_bottom_left_arc_1",
+            "name": "Filleted Base Plate base_bottom_left_arc_1",
+            "role": "side",
+            "profileEdge": "base_bottom_left_arc_1"
+          }
+        ]
+      },
+      "name": "Filleted Base Plate"
+    },
+    {
+      "id": "feat_left_edge_join_2_extrude",
+      "name": "Left Edge-Coincident Pad Extrude",
+      "type": "extrude",
+      "sketch": "sk_left_edge_pad",
+      "profile": {
+        "kind": "closed_loop",
+        "edges": [
+          "left_edge_profile_1_bottom",
+          "left_edge_profile_1_right",
+          "left_pad_outer_fillet_arc_1",
+          "left_edge_profile_1_top",
+          "left_edge_profile_1_left"
+        ]
+      },
+      "distance": {
+        "param": "left_edge_join_2_depth"
+      },
+      "extent": "distance",
+      "operation": "join",
+      "targetBody": "body_plate",
+      "direction": "positive",
+      "resultBody": "body_plate",
+      "dependsOn": [
+        "feat_base_extrude"
+      ],
+      "topology": {
+        "faces": [
+          {
+            "id": "face_left_edge_join_2_start",
+            "name": "Left Edge-Coincident Pad Start Face",
+            "role": "start_cap"
+          },
+          {
+            "id": "face_left_edge_join_2_end",
+            "name": "Left Edge-Coincident Pad End Face",
+            "role": "end_cap"
+          },
+          {
+            "id": "face_left_edge_join_2_left_edge_profile_1_bottom",
+            "name": "Left Edge-Coincident Pad Side Face 1",
+            "role": "side",
+            "profileEdge": "left_edge_profile_1_bottom"
+          },
+          {
+            "id": "face_left_edge_join_2_left_edge_profile_1_right",
+            "name": "Left Edge-Coincident Pad Side Face 2",
+            "role": "side",
+            "profileEdge": "left_edge_profile_1_right"
+          },
+          {
+            "id": "face_left_edge_join_2_left_pad_outer_fillet_arc_1",
+            "name": "Left Edge-Coincident Pad Side Face 3",
+            "role": "side",
+            "profileEdge": "left_pad_outer_fillet_arc_1"
+          },
+          {
+            "id": "face_left_edge_join_2_left_edge_profile_1_top",
+            "name": "Left Edge-Coincident Pad Side Face 4",
+            "role": "side",
+            "profileEdge": "left_edge_profile_1_top"
+          },
+          {
+            "id": "face_left_edge_join_2_left_edge_profile_1_left",
+            "name": "Left Edge-Coincident Pad Side Face 5",
+            "role": "side",
+            "profileEdge": "left_edge_profile_1_left"
+          }
+        ]
+      }
+    },
+    {
+      "id": "feat_right_edge_join_3_extrude",
+      "name": "Right Edge-Coincident Pad Extrude",
+      "type": "extrude",
+      "sketch": "sk_right_edge_pad",
+      "profile": {
+        "kind": "closed_loop",
+        "edges": [
+          "right_edge_profile_1_bottom",
+          "right_edge_profile_1_right",
+          "right_edge_profile_1_top",
+          "right_edge_profile_1_left",
+          "right_pad_outer_fillet_arc_1"
+        ]
+      },
+      "distance": {
+        "param": "right_edge_join_3_depth"
+      },
+      "extent": "distance",
+      "operation": "join",
+      "targetBody": "body_plate",
+      "direction": "positive",
+      "resultBody": "body_plate",
+      "dependsOn": [
+        "feat_base_extrude"
+      ],
+      "topology": {
+        "faces": [
+          {
+            "id": "face_right_edge_join_3_start",
+            "name": "Right Edge-Coincident Pad Start Face",
+            "role": "start_cap"
+          },
+          {
+            "id": "face_right_edge_join_3_end",
+            "name": "Right Edge-Coincident Pad End Face",
+            "role": "end_cap"
+          },
+          {
+            "id": "face_right_edge_join_3_right_edge_profile_1_bottom",
+            "name": "Right Edge-Coincident Pad Side Face 1",
+            "role": "side",
+            "profileEdge": "right_edge_profile_1_bottom"
+          },
+          {
+            "id": "face_right_edge_join_3_right_edge_profile_1_right",
+            "name": "Right Edge-Coincident Pad Side Face 2",
+            "role": "side",
+            "profileEdge": "right_edge_profile_1_right"
+          },
+          {
+            "id": "face_right_edge_join_3_right_edge_profile_1_top",
+            "name": "Right Edge-Coincident Pad Side Face 3",
+            "role": "side",
+            "profileEdge": "right_edge_profile_1_top"
+          },
+          {
+            "id": "face_right_edge_join_3_right_edge_profile_1_left",
+            "name": "Right Edge-Coincident Pad Side Face 4",
+            "role": "side",
+            "profileEdge": "right_edge_profile_1_left"
+          },
+          {
+            "id": "face_right_edge_join_3_right_pad_outer_fillet_arc_1",
+            "name": "Right Edge-Coincident Pad Side Face 5",
+            "role": "side",
+            "profileEdge": "right_pad_outer_fillet_arc_1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "feat_central_boss_4_extrude",
+      "name": "Central Bore Boss Extrude",
+      "type": "extrude",
+      "sketch": "sk_central_boss",
+      "profile": {
+        "kind": "circle",
+        "circle": "central_boss_profile_1_circle"
+      },
+      "distance": {
+        "param": "central_boss_4_depth"
+      },
+      "extent": "distance",
+      "operation": "join",
+      "targetBody": "body_plate",
+      "direction": "positive",
+      "resultBody": "body_plate",
+      "dependsOn": [
+        "feat_base_extrude"
+      ],
+      "topology": {
+        "faces": [
+          {
+            "id": "face_central_boss_4_start",
+            "name": "Central Bore Boss Start Face",
+            "role": "start_cap"
+          },
+          {
+            "id": "face_central_boss_4_end",
+            "name": "Central Bore Boss End Face",
+            "role": "end_cap"
+          },
+          {
+            "id": "face_central_boss_4_side",
+            "name": "Central Bore Boss Side Face",
+            "role": "side"
+          }
+        ],
+        "edges": [
+          {
+            "id": "edge_central_boss_4_circular_start",
+            "name": "Central Bore Boss Start Circular Edge",
+            "role": "circular_start",
+            "curveKind": "circle",
+            "adjacentFaces": [
+              "face_central_boss_4_start",
+              "face_central_boss_4_side"
+            ]
+          },
+          {
+            "id": "edge_central_boss_4_circular_end",
+            "name": "Central Bore Boss End Circular Edge",
+            "role": "circular_end",
+            "curveKind": "circle",
+            "adjacentFaces": [
+              "face_central_boss_4_end",
+              "face_central_boss_4_side"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "feat_central_counterbore_5_extrude",
+      "name": "Concentric Counterbore and Through-Bore Extrude",
+      "type": "extrude",
+      "sketch": "sk_concentric_bores",
+      "profile": {
+        "kind": "circle",
+        "circle": "counterbore_profile_1_circle"
+      },
+      "distance": {
+        "param": "central_counterbore_5_depth"
+      },
+      "extent": "distance",
+      "operation": "cut",
+      "targetBody": "body_plate",
+      "direction": "negative",
+      "resultBody": "body_plate",
+      "dependsOn": [
+        "feat_central_boss_4_extrude"
+      ],
+      "topology": {
+        "faces": [
+          {
+            "id": "face_central_counterbore_5_start",
+            "name": "Concentric Counterbore and Through-Bore Start Face",
+            "role": "start_cap"
+          },
+          {
+            "id": "face_central_counterbore_5_end",
+            "name": "Concentric Counterbore and Through-Bore End Face",
+            "role": "end_cap"
+          },
+          {
+            "id": "face_central_counterbore_5_side",
+            "name": "Concentric Counterbore and Through-Bore Cut Wall",
+            "role": "cut_wall"
+          }
+        ],
+        "edges": [
+          {
+            "id": "edge_central_counterbore_5_circular_start",
+            "name": "Concentric Counterbore and Through-Bore Start Circular Edge",
+            "role": "circular_start",
+            "curveKind": "circle",
+            "adjacentFaces": [
+              "face_central_counterbore_5_start",
+              "face_central_counterbore_5_side"
+            ]
+          },
+          {
+            "id": "edge_central_counterbore_5_circular_end",
+            "name": "Concentric Counterbore and Through-Bore End Circular Edge",
+            "role": "circular_end",
+            "curveKind": "circle",
+            "adjacentFaces": [
+              "face_central_counterbore_5_end",
+              "face_central_counterbore_5_side"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "feat_central_through_bore_6_extrude",
+      "name": "Concentric Counterbore and Through-Bore Extrude",
+      "type": "extrude",
+      "sketch": "sk_concentric_bores",
+      "profile": {
+        "kind": "circle",
+        "circle": "through_bore_profile_2_circle"
+      },
+      "distance": {
+        "param": "central_through_bore_6_depth"
+      },
+      "extent": "through_all",
+      "operation": "cut",
+      "targetBody": "body_plate",
+      "direction": "negative",
+      "resultBody": "body_plate",
+      "dependsOn": [
+        "feat_central_boss_4_extrude"
+      ],
+      "topology": {
+        "faces": [
+          {
+            "id": "face_central_through_bore_6_start",
+            "name": "Concentric Counterbore and Through-Bore Start Face",
+            "role": "start_cap"
+          },
+          {
+            "id": "face_central_through_bore_6_end",
+            "name": "Concentric Counterbore and Through-Bore End Face",
+            "role": "end_cap"
+          },
+          {
+            "id": "face_central_through_bore_6_side",
+            "name": "Concentric Counterbore and Through-Bore Cut Wall",
+            "role": "cut_wall"
+          }
+        ],
+        "edges": [
+          {
+            "id": "edge_central_through_bore_6_circular_start",
+            "name": "Concentric Counterbore and Through-Bore Start Circular Edge",
+            "role": "circular_start",
+            "curveKind": "circle",
+            "adjacentFaces": [
+              "face_central_through_bore_6_start",
+              "face_central_through_bore_6_side"
+            ]
+          },
+          {
+            "id": "edge_central_through_bore_6_circular_end",
+            "name": "Concentric Counterbore and Through-Bore End Circular Edge",
+            "role": "circular_end",
+            "curveKind": "circle",
+            "adjacentFaces": [
+              "face_central_through_bore_6_end",
+              "face_central_through_bore_6_side"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "feat_top_round_cut_7_extrude",
+      "name": "Top Circular Through-Hole Extrude",
+      "type": "extrude",
+      "sketch": "sk_top_round_hole",
+      "profile": {
+        "kind": "circle",
+        "circle": "top_round_hole_1_circle"
+      },
+      "distance": {
+        "param": "top_round_cut_7_depth"
+      },
+      "extent": "through_all",
+      "operation": "cut",
+      "targetBody": "body_plate",
+      "direction": "negative",
+      "resultBody": "body_plate",
+      "dependsOn": [
+        "feat_base_extrude"
+      ],
+      "topology": {
+        "faces": [
+          {
+            "id": "face_top_round_cut_7_start",
+            "name": "Top Circular Through-Hole Start Face",
+            "role": "start_cap"
+          },
+          {
+            "id": "face_top_round_cut_7_end",
+            "name": "Top Circular Through-Hole End Face",
+            "role": "end_cap"
+          },
+          {
+            "id": "face_top_round_cut_7_side",
+            "name": "Top Circular Through-Hole Cut Wall",
+            "role": "cut_wall"
+          }
+        ],
+        "edges": [
+          {
+            "id": "edge_top_round_cut_7_circular_start",
+            "name": "Top Circular Through-Hole Start Circular Edge",
+            "role": "circular_start",
+            "curveKind": "circle",
+            "adjacentFaces": [
+              "face_top_round_cut_7_start",
+              "face_top_round_cut_7_side"
+            ]
+          },
+          {
+            "id": "edge_top_round_cut_7_circular_end",
+            "name": "Top Circular Through-Hole End Circular Edge",
+            "role": "circular_end",
+            "curveKind": "circle",
+            "adjacentFaces": [
+              "face_top_round_cut_7_end",
+              "face_top_round_cut_7_side"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "feat_top_rounded_slot_cut_8_extrude",
+      "name": "Top Filleted-Rectangle Through-Slot Extrude",
+      "type": "extrude",
+      "sketch": "sk_top_rounded_slot",
+      "profile": {
+        "kind": "closed_loop",
+        "edges": [
+          "top_slot_profile_1_bottom",
+          "top_slot_bottom_right_arc_1",
+          "top_slot_profile_1_right",
+          "top_slot_top_right_arc_1",
+          "top_slot_profile_1_top",
+          "top_slot_top_left_arc_1",
+          "top_slot_profile_1_left",
+          "top_slot_bottom_left_arc_1"
+        ]
+      },
+      "distance": {
+        "param": "top_rounded_slot_cut_8_depth"
+      },
+      "extent": "through_all",
+      "operation": "cut",
+      "targetBody": "body_plate",
+      "direction": "negative",
+      "resultBody": "body_plate",
+      "dependsOn": [
+        "feat_base_extrude"
+      ],
+      "topology": {
+        "faces": [
+          {
+            "id": "face_top_rounded_slot_cut_8_start",
+            "name": "Top Filleted-Rectangle Through-Slot Start Face",
+            "role": "start_cap"
+          },
+          {
+            "id": "face_top_rounded_slot_cut_8_end",
+            "name": "Top Filleted-Rectangle Through-Slot End Face",
+            "role": "end_cap"
+          },
+          {
+            "id": "face_top_rounded_slot_cut_8_top_slot_profile_1_bottom",
+            "name": "Top Filleted-Rectangle Through-Slot Cut Wall 1",
+            "role": "cut_wall",
+            "profileEdge": "top_slot_profile_1_bottom"
+          },
+          {
+            "id": "face_top_rounded_slot_cut_8_top_slot_bottom_right_arc_1",
+            "name": "Top Filleted-Rectangle Through-Slot Cut Wall 2",
+            "role": "cut_wall",
+            "profileEdge": "top_slot_bottom_right_arc_1"
+          },
+          {
+            "id": "face_top_rounded_slot_cut_8_top_slot_profile_1_right",
+            "name": "Top Filleted-Rectangle Through-Slot Cut Wall 3",
+            "role": "cut_wall",
+            "profileEdge": "top_slot_profile_1_right"
+          },
+          {
+            "id": "face_top_rounded_slot_cut_8_top_slot_top_right_arc_1",
+            "name": "Top Filleted-Rectangle Through-Slot Cut Wall 4",
+            "role": "cut_wall",
+            "profileEdge": "top_slot_top_right_arc_1"
+          },
+          {
+            "id": "face_top_rounded_slot_cut_8_top_slot_profile_1_top",
+            "name": "Top Filleted-Rectangle Through-Slot Cut Wall 5",
+            "role": "cut_wall",
+            "profileEdge": "top_slot_profile_1_top"
+          },
+          {
+            "id": "face_top_rounded_slot_cut_8_top_slot_top_left_arc_1",
+            "name": "Top Filleted-Rectangle Through-Slot Cut Wall 6",
+            "role": "cut_wall",
+            "profileEdge": "top_slot_top_left_arc_1"
+          },
+          {
+            "id": "face_top_rounded_slot_cut_8_top_slot_profile_1_left",
+            "name": "Top Filleted-Rectangle Through-Slot Cut Wall 7",
+            "role": "cut_wall",
+            "profileEdge": "top_slot_profile_1_left"
+          },
+          {
+            "id": "face_top_rounded_slot_cut_8_top_slot_bottom_left_arc_1",
+            "name": "Top Filleted-Rectangle Through-Slot Cut Wall 8",
+            "role": "cut_wall",
+            "profileEdge": "top_slot_bottom_left_arc_1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "feat_cross_round_cut_9_extrude",
+      "name": "X-Axis Circular Through-Hole Extrude",
+      "type": "extrude",
+      "sketch": "sk_cross_round_hole",
+      "profile": {
+        "kind": "circle",
+        "circle": "cross_round_hole_1_circle"
+      },
+      "distance": {
+        "param": "cross_round_cut_9_depth"
+      },
+      "extent": "through_all",
+      "operation": "cut",
+      "targetBody": "body_plate",
+      "direction": "negative",
+      "resultBody": "body_plate",
+      "dependsOn": [
+        "feat_base_extrude"
+      ],
+      "topology": {
+        "faces": [
+          {
+            "id": "face_cross_round_cut_9_start",
+            "name": "X-Axis Circular Through-Hole Start Face",
+            "role": "start_cap"
+          },
+          {
+            "id": "face_cross_round_cut_9_end",
+            "name": "X-Axis Circular Through-Hole End Face",
+            "role": "end_cap"
+          },
+          {
+            "id": "face_cross_round_cut_9_side",
+            "name": "X-Axis Circular Through-Hole Cut Wall",
+            "role": "cut_wall"
+          }
+        ],
+        "edges": [
+          {
+            "id": "edge_cross_round_cut_9_circular_start",
+            "name": "X-Axis Circular Through-Hole Start Circular Edge",
+            "role": "circular_start",
+            "curveKind": "circle",
+            "adjacentFaces": [
+              "face_cross_round_cut_9_start",
+              "face_cross_round_cut_9_side"
+            ]
+          },
+          {
+            "id": "edge_cross_round_cut_9_circular_end",
+            "name": "X-Axis Circular Through-Hole End Circular Edge",
+            "role": "circular_end",
+            "curveKind": "circle",
+            "adjacentFaces": [
+              "face_cross_round_cut_9_end",
+              "face_cross_round_cut_9_side"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "feat_cross_rounded_slot_cut_10_extrude",
+      "name": "Y-Axis Filleted-Rectangle Through-Slot Extrude",
+      "type": "extrude",
+      "sketch": "sk_cross_rounded_slot",
+      "profile": {
+        "kind": "closed_loop",
+        "edges": [
+          "cross_slot_profile_1_bottom",
+          "cross_slot_bottom_right_arc_1",
+          "cross_slot_profile_1_right",
+          "cross_slot_top_right_arc_1",
+          "cross_slot_profile_1_top",
+          "cross_slot_top_left_arc_1",
+          "cross_slot_profile_1_left",
+          "cross_slot_bottom_left_arc_1"
+        ]
+      },
+      "distance": {
+        "param": "cross_rounded_slot_cut_10_depth"
+      },
+      "extent": "through_all",
+      "operation": "cut",
+      "targetBody": "body_plate",
+      "direction": "negative",
+      "resultBody": "body_plate",
+      "dependsOn": [
+        "feat_base_extrude"
+      ],
+      "topology": {
+        "faces": [
+          {
+            "id": "face_cross_rounded_slot_cut_10_start",
+            "name": "Y-Axis Filleted-Rectangle Through-Slot Start Face",
+            "role": "start_cap"
+          },
+          {
+            "id": "face_cross_rounded_slot_cut_10_end",
+            "name": "Y-Axis Filleted-Rectangle Through-Slot End Face",
+            "role": "end_cap"
+          },
+          {
+            "id": "face_cross_rounded_slot_cut_10_cross_slot_profile_1_bottom",
+            "name": "Y-Axis Filleted-Rectangle Through-Slot Cut Wall 1",
+            "role": "cut_wall",
+            "profileEdge": "cross_slot_profile_1_bottom"
+          },
+          {
+            "id": "face_cross_rounded_slot_cut_10_cross_slot_bottom_right_arc_1",
+            "name": "Y-Axis Filleted-Rectangle Through-Slot Cut Wall 2",
+            "role": "cut_wall",
+            "profileEdge": "cross_slot_bottom_right_arc_1"
+          },
+          {
+            "id": "face_cross_rounded_slot_cut_10_cross_slot_profile_1_right",
+            "name": "Y-Axis Filleted-Rectangle Through-Slot Cut Wall 3",
+            "role": "cut_wall",
+            "profileEdge": "cross_slot_profile_1_right"
+          },
+          {
+            "id": "face_cross_rounded_slot_cut_10_cross_slot_top_right_arc_1",
+            "name": "Y-Axis Filleted-Rectangle Through-Slot Cut Wall 4",
+            "role": "cut_wall",
+            "profileEdge": "cross_slot_top_right_arc_1"
+          },
+          {
+            "id": "face_cross_rounded_slot_cut_10_cross_slot_profile_1_top",
+            "name": "Y-Axis Filleted-Rectangle Through-Slot Cut Wall 5",
+            "role": "cut_wall",
+            "profileEdge": "cross_slot_profile_1_top"
+          },
+          {
+            "id": "face_cross_rounded_slot_cut_10_cross_slot_top_left_arc_1",
+            "name": "Y-Axis Filleted-Rectangle Through-Slot Cut Wall 6",
+            "role": "cut_wall",
+            "profileEdge": "cross_slot_top_left_arc_1"
+          },
+          {
+            "id": "face_cross_rounded_slot_cut_10_cross_slot_profile_1_left",
+            "name": "Y-Axis Filleted-Rectangle Through-Slot Cut Wall 7",
+            "role": "cut_wall",
+            "profileEdge": "cross_slot_profile_1_left"
+          },
+          {
+            "id": "face_cross_rounded_slot_cut_10_cross_slot_bottom_left_arc_1",
+            "name": "Y-Axis Filleted-Rectangle Through-Slot Cut Wall 8",
+            "role": "cut_wall",
+            "profileEdge": "cross_slot_bottom_left_arc_1"
+          }
+        ]
+      }
+    }
+  ],
+  "name": "ProsperCad Multi-Axis Demonstration"
+}

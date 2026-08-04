@@ -7,10 +7,12 @@ canonical `region_set` profiles, exact curve-use provenance, and truthful multi-
 > Status: prerelease source package. It is structured for a future public npm release
 > but has not been published. Pin exact versions while the format is experimental.
 
+Requires Node.js 20 or newer. The package is ESM-only.
+
 ## Install from a checkout
 
 ```bash
-npm install
+npm ci
 npm run build --workspace @janerivi/jcad-format
 ```
 
@@ -20,6 +22,7 @@ authoritative repository schemas are copied into the package staging directory.
 ## Parse and encode
 
 ```ts
+import { readFile } from "node:fs/promises";
 import {
   canonicalizeJcad,
   decodeJcad,
@@ -27,6 +30,7 @@ import {
   type JcadDocument,
 } from "@janerivi/jcad-format";
 
+const inputBytes = await readFile("part.jcad");
 const document: JcadDocument = decodeJcad(inputBytes);
 const reviewableJson = encodeJcad(document);
 const contentKey = canonicalizeJcad(document);
@@ -74,4 +78,15 @@ separating structural validation from cross-object reference validation.
 Run `npm test --workspace @janerivi/jcad-format`. The tests decode and round-trip every
 canonical example and exercise syntax, schema, and reference failures.
 
-Code is MIT licensed. This README and the repository schemas/examples are CC0-1.0.
+## Compatibility
+
+| Helper version | JCAD part | Embedded sketch | Runtime | Publication |
+| --- | --- | --- | --- | --- |
+| `0.1.0-alpha.0` | `0.1` | `v0` | Node.js 20+, ESM | Source checkout only |
+
+Unknown JCAD versions fail explicitly. The schemas remain authoritative when a
+generated TypeScript type, helper diagnostic, or prose description disagrees.
+Canonical output is package-deterministic but is not a cross-language hash format.
+
+Package code and this distributed package README are MIT licensed. Repository
+schemas, examples, and implementer documentation are CC0 1.0 Universal.

@@ -9,18 +9,31 @@ use serde_json::{json, Value};
 
 #[test]
 fn canonical_examples_decode_and_round_trip() {
-    let mut paths: Vec<PathBuf> = fs::read_dir(examples_dir())
+    let mut names: Vec<String> = fs::read_dir(examples_dir())
         .unwrap()
-        .map(|entry| entry.unwrap().path())
-        .filter(|path| {
-            path.extension()
-                .is_some_and(|extension| extension == "jcad")
+        .filter_map(|entry| {
+            let path = entry.unwrap().path();
+            (path
+                .extension()
+                .is_some_and(|extension| extension == "jcad"))
+            .then(|| path.file_name().unwrap().to_string_lossy().into_owned())
         })
         .collect();
-    paths.sort();
-    assert_eq!(paths.len(), 5);
+    names.sort();
 
-    for path in paths {
+    let corpus: Value =
+        serde_json::from_slice(&fs::read(examples_dir().join("conformance-corpus.json")).unwrap())
+            .unwrap();
+    let expected: Vec<String> = corpus["examples"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|name| name.as_str().unwrap().to_owned())
+        .collect();
+    assert_eq!(names, expected);
+
+    for name in names {
+        let path = examples_dir().join(name);
         let source = fs::read(&path).unwrap();
         let source_value: Value = serde_json::from_slice(&source).unwrap();
         let document =

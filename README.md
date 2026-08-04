@@ -12,6 +12,10 @@ source document.
 > Status: JCAD part format `0.1` and embedded sketch format `v0` are early,
 > versioned specifications. Readers should reject unsupported versions explicitly.
 
+The schemas are the normative format contract. Helper-library reference validation,
+diagnostics, and deterministic encoding are implementation behavior unless a rule is
+also expressed by the schema or a versioned specification document.
+
 ## Repository contents
 
 - [`schema/jcad-part-v0.1.schema.json`](schema/jcad-part-v0.1.schema.json): JSON
@@ -19,7 +23,11 @@ source document.
 - [`schema/jcad-sketch-v0.schema.json`](schema/jcad-sketch-v0.schema.json): the
   embedded sketch-block schema referenced by JCAD v0.1. Its historical identifier
   is retained for format compatibility.
-- [`examples/parts/`](examples/parts/): small conforming source documents.
+- [`examples/parts/`](examples/parts/): conforming source documents ranging from
+  minimal sketches to the comprehensive multi-axis
+  [`complex-part.jcad`](examples/parts/complex-part.jcad) example.
+- [`examples/parts/conformance-corpus.json`](examples/parts/conformance-corpus.json):
+  the authoritative example list consumed by schema, TypeScript, and Rust checks.
 - [`docs/implementer-guide/`](docs/implementer-guide/): illustrated reader,
   writer, and model-reconstruction guidance.
 - [`packages/typescript/`](packages/typescript/): typed parsing, validation, and
@@ -30,10 +38,24 @@ source document.
 - [`scripts/validate-examples.mjs`](scripts/validate-examples.mjs): strict schema
   validation for all checked-in `.jcad` examples.
 
+Project policy and participation:
+
+- [`docs/VERSIONING.md`](docs/VERSIONING.md): format and helper compatibility policy.
+- [`docs/EXTENSIONS.md`](docs/EXTENSIONS.md): extension naming and preservation.
+- [`docs/CONFORMANCE.md`](docs/CONFORMANCE.md): implementation evidence levels.
+- [`CONTRIBUTING.md`](CONTRIBUTING.md): schema, fixture, helper, and documentation changes.
+- [`SECURITY.md`](SECURITY.md) and [`SUPPORT.md`](SUPPORT.md): safe reporting and support scope.
+- [`CHANGELOG.md`](CHANGELOG.md): format and helper release history.
+
+## Prerequisites
+
+- Node.js 20 or newer and npm for schema validation and the TypeScript helper.
+- Rust 1.85 or newer and Cargo for the Rust helper.
+
 ## Quick validation
 
 ```bash
-npm install
+npm ci
 npm test
 ```
 
@@ -57,6 +79,9 @@ to npm or crates.io yet.
 4. Unknown core fields are rejected; namespaced extensions can be preserved.
 5. Readers distinguish schema conformance from their own execution capabilities.
 
+See the [versioning policy](docs/VERSIONING.md) before depending on prerelease
+behavior. Pin an exact Git commit or helper version while JCAD remains experimental.
+
 Start with the [JCAD v0.1 Implementer Guide](docs/implementer-guide/README.md).
 
 ## Licensing
@@ -65,3 +90,10 @@ Start with the [JCAD v0.1 Implementer Guide](docs/implementer-guide/README.md).
   See [`LICENSE-CC0`](LICENSE-CC0).
 - Validation scripts and other reference code are licensed under **MIT**. See
   [`LICENSE`](LICENSE).
+
+## Support
+
+Use [GitHub Issues](https://github.com/janerivi/jcad-format/issues) for reproducible
+format questions, conformance gaps, and documentation defects. Follow
+[`SECURITY.md`](SECURITY.md) for potentially exploitable parser or resource-handling
+problems.
