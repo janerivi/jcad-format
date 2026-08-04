@@ -244,6 +244,43 @@ test("repairable topology validation preserves source for core diagnostics", asy
   assert.equal(parseJcadJson(JSON.stringify(document), { repairableTopology: true }).sketches[1].plane.face, "face_removed_by_upstream_edit");
 });
 
+test("exact result topology is a durable downstream feature reference", async () => {
+  const document = await example("01-rectangle-extrude.jcad");
+  const owner = document.features[0];
+  const body = owner.resultBody;
+  const faces = [`${owner.id}:result-face:1`, `${owner.id}:result-face:2`];
+  const edge = `${owner.id}:result-edge:1`;
+  owner.topology.faces ??= [];
+  owner.topology.edges ??= [];
+  owner.topology.faces.push(...faces.map((id) => ({ id, role: "result", resultBody: body })));
+  owner.topology.edges.push({
+    id: edge,
+    role: "result",
+    resultBody: body,
+    curveKind: "line",
+    adjacentFaces: faces,
+  });
+  document.parameters.result_edge_radius = { name: "Result Edge Radius", value: 0.25, unit: "mm" };
+  document.features.push({
+    id: "feat_result_edge_fillet",
+    type: "fillet",
+    targetBody: body,
+    edges: [edge],
+    radius: { param: "result_edge_radius" },
+    resultBody: body,
+    dependsOn: [owner.id],
+    topology: {
+      faces: [{ id: "face_result_edge_blend", role: "blend", predecessorRefs: [edge] }],
+      edges: [],
+    },
+  });
+
+  assert.equal(validateJcad(document).valid, true, JSON.stringify(validateJcad(document).issues));
+  const reopened = decodeJcad(encodeJcad(document));
+  assert.equal(reopened.features[0].topology.edges.at(-1).role, "result");
+  assert.deepEqual(reopened.features.at(-1).edges, [edge]);
+});
+
 test("generated semantic face provenance supports exact face-plane sketches without admitting renderer ids", async () => {
   const document = await example("03-face-sketch-cut.jcad");
   document.sketches[1].plane.face = "face_exact_generated_1";

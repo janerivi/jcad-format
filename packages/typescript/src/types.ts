@@ -195,7 +195,7 @@ export type JcadProfile = JcadClosedLoopProfile | JcadCircleProfile | JcadRegion
 export interface JcadFaceTopology {
   id: string;
   name?: string;
-  role?: "start_cap" | "end_cap" | "side" | "cut_wall" | "blend" | "chamfer" | "unknown";
+  role?: "start_cap" | "end_cap" | "side" | "cut_wall" | "blend" | "chamfer" | "result" | "unknown";
   profileEdge?: string;
   sourceRegion?: string;
   wireRole?: "outer" | "hole";
@@ -208,7 +208,7 @@ export interface JcadFaceTopology {
 export interface JcadEdgeTopology {
   id: string;
   name?: string;
-  role?: "start" | "end" | "lateral" | "circular_start" | "circular_end" | "blend" | "chamfer" | "unknown";
+  role?: "start" | "end" | "lateral" | "circular_start" | "circular_end" | "blend" | "chamfer" | "result" | "unknown";
   profileEdge?: string;
   profileVertex?: string;
   sourceRegion?: string;

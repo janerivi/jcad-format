@@ -752,6 +752,7 @@ pub enum FaceRole {
     CutWall,
     Blend,
     Chamfer,
+    Result,
     Unknown,
 }
 
@@ -825,6 +826,7 @@ pub enum EdgeRole {
     CircularEnd,
     Blend,
     Chamfer,
+    Result,
     Unknown,
 }
 

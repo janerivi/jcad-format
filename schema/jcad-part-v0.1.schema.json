@@ -379,7 +379,7 @@
           "description": "Optional user-facing face name for selection trees and sketch-plane prompts."
         },
         "role": {
-          "enum": ["start_cap", "end_cap", "side", "cut_wall", "blend", "chamfer", "unknown"],
+          "enum": ["start_cap", "end_cap", "side", "cut_wall", "blend", "chamfer", "result", "unknown"],
           "description": "Producer-local semantic role. Stable ids, not roles, are the durable reference."
         },
         "profileEdge": {
@@ -433,7 +433,7 @@
           "minLength": 1
         },
         "role": {
-          "enum": ["start", "end", "lateral", "circular_start", "circular_end", "blend", "chamfer", "unknown"],
+          "enum": ["start", "end", "lateral", "circular_start", "circular_end", "blend", "chamfer", "result", "unknown"],
           "description": "Producer-local semantic role. Stable ids and lineage, not roles or triangle indices, are the durable reference."
         },
         "profileEdge": {
