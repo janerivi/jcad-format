@@ -2,7 +2,7 @@ use std::collections::{HashMap, HashSet};
 
 use crate::{
     Constraint, Document, Entity, EntityKind, Feature, NumberValue, Operation, Profile,
-    RevolveAxis, RevolveExtent, SelectionMode, Sketch, SketchPlane, StructuredPlane,
+    RevolveAxis, RevolveExtent, SelectionMode, Sketch, SketchPlane, StructuredPlane, WireRole,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1207,6 +1207,71 @@ fn validate_selection(
                     &[feature_id, face, target_body],
                 ),
                 _ => {}
+            }
+        }
+        if let Some(wires) = &provenance.boundary_wires {
+            if provenance.mode != SelectionMode::FaceBoundary {
+                issue(
+                    issues,
+                    "invalid_boundary_mode",
+                    format!("{path}/selectionProvenance/boundaryWires"),
+                    "boundaryWires requires face_boundary selection mode.",
+                    &[feature_id],
+                );
+            }
+            let outer_wire_count = wires.iter().filter(|wire| wire.role == WireRole::Outer).count();
+            if outer_wire_count != 1 {
+                issue(
+                    issues,
+                    "invalid_boundary_wires",
+                    format!("{path}/selectionProvenance/boundaryWires"),
+                    "A face boundary must contain exactly one outer wire.",
+                    &[feature_id],
+                );
+            }
+            let selected: HashSet<&str> = selected_edges.iter().map(String::as_str).collect();
+            let mut covered = HashSet::new();
+            for (wire_index, wire) in wires.iter().enumerate() {
+                if wire.edges.is_empty() {
+                    issue(
+                        issues,
+                        "min_items",
+                        format!("{path}/selectionProvenance/boundaryWires/{wire_index}/edges"),
+                        "Boundary wires require at least one edge.",
+                        &[feature_id],
+                    );
+                }
+                for (edge_index, edge) in wire.edges.iter().enumerate() {
+                    if !selected.contains(edge.as_str()) {
+                        issue(
+                            issues,
+                            "boundary_edge_not_selected",
+                            format!("{path}/selectionProvenance/boundaryWires/{wire_index}/edges/{edge_index}"),
+                            format!("Boundary wire edge {edge:?} is not in the feature edge selection."),
+                            &[feature_id, edge],
+                        );
+                    }
+                    if !covered.insert(edge.as_str()) {
+                        issue(
+                            issues,
+                            "duplicate_boundary_edge",
+                            format!("{path}/selectionProvenance/boundaryWires/{wire_index}/edges/{edge_index}"),
+                            format!("Boundary wire edge {edge:?} occurs in more than one wire."),
+                            &[feature_id, edge],
+                        );
+                    }
+                }
+            }
+            for (edge_index, edge) in selected_edges.iter().enumerate() {
+                if !covered.contains(edge.as_str()) {
+                    issue(
+                        issues,
+                        "boundary_edge_unclassified",
+                        format!("{path}/edges/{edge_index}"),
+                        format!("Selected boundary edge {edge:?} is not classified as an outer or hole wire edge."),
+                        &[feature_id, edge],
+                    );
+                }
             }
         }
     }

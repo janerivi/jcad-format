@@ -227,9 +227,19 @@ export interface JcadFeatureTopology {
   edges?: JcadEdgeTopology[];
 }
 
+export interface JcadFaceBoundaryWireSelection {
+  role: "outer" | "hole";
+  edges: string[];
+}
+
 export type JcadSelectionProvenance =
   | { mode: "individual" | "tangent_chain"; seedEdge?: string; adjacentFace?: string }
-  | { mode: "face_boundary"; seedEdge?: string; adjacentFace: string };
+  | {
+      mode: "face_boundary";
+      seedEdge?: string;
+      adjacentFace: string;
+      boundaryWires?: JcadFaceBoundaryWireSelection[];
+    };
 
 interface JcadFeatureBase {
   id: string;

@@ -521,6 +521,30 @@ function validateSelectedEdges(
       addIssue(issues, "face_body_mismatch", `${path}/selectionProvenance/adjacentFace`, `Adjacent face ${quoted(provenance.adjacentFace)} does not belong to body ${quoted(feature.targetBody)}.`, [feature.id, provenance.adjacentFace, feature.targetBody]);
     }
   }
+  if (provenance?.mode === "face_boundary" && provenance.boundaryWires !== undefined) {
+    const outerWireCount = provenance.boundaryWires.filter((wire) => wire.role === "outer").length;
+    if (outerWireCount !== 1) {
+      addIssue(issues, "invalid_boundary_wires", `${path}/selectionProvenance/boundaryWires`, "A face boundary must contain exactly one outer wire.", [feature.id]);
+    }
+    const selected = new Set(feature.edges);
+    const covered = new Set<string>();
+    for (const [wireIndex, wire] of provenance.boundaryWires.entries()) {
+      for (const [edgeIndex, edge] of wire.edges.entries()) {
+        if (!selected.has(edge)) {
+          addIssue(issues, "boundary_edge_not_selected", `${path}/selectionProvenance/boundaryWires/${wireIndex}/edges/${edgeIndex}`, `Boundary wire edge ${quoted(edge)} is not in the feature edge selection.`, [feature.id, edge]);
+        }
+        if (covered.has(edge)) {
+          addIssue(issues, "duplicate_boundary_edge", `${path}/selectionProvenance/boundaryWires/${wireIndex}/edges/${edgeIndex}`, `Boundary wire edge ${quoted(edge)} occurs in more than one wire.`, [feature.id, edge]);
+        }
+        covered.add(edge);
+      }
+    }
+    for (const [edgeIndex, edge] of feature.edges.entries()) {
+      if (!covered.has(edge)) {
+        addIssue(issues, "boundary_edge_unclassified", `${path}/edges/${edgeIndex}`, `Selected boundary edge ${quoted(edge)} is not classified as an outer or hole wire edge.`, [feature.id, edge]);
+      }
+    }
+  }
   if (feature.type === "chamfer" && feature.referenceFace !== undefined) {
     const referenceFace = faces.get(feature.referenceFace);
     if (referenceFace === undefined) {

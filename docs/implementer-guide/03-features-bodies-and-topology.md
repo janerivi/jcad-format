@@ -57,8 +57,10 @@ Consumers must resolve this identity through kernel topology lineage, never thro
 tessellation order, triangle normals, or kernel face enumeration.
 
 Optional `selectionProvenance` records `individual`, `face_boundary`, or
-`tangent_chain` selection. Face-boundary mode requires `adjacentFace`. Provenance
-explains how selection was made; the ordered `edges` list remains authoritative.
+`tangent_chain` selection. Face-boundary mode requires `adjacentFace` and may carry
+exact `boundaryWires`: one `outer` wire plus any `hole` wires. Every selected edge
+must occur exactly once across those wires. Provenance explains how selection was
+made; the ordered `edges` list remains authoritative.
 
 ## Semantic topology
 
