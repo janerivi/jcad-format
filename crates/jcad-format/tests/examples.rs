@@ -114,6 +114,24 @@ fn repairable_topology_mode_preserves_missing_face_source() {
 }
 
 #[test]
+fn generated_semantic_face_provenance_rejects_renderer_face_ids() {
+    let mut value = example_value("03-face-sketch-cut.jcad");
+    value["sketches"][1]["plane"]["face"] = json!("face_exact_generated_1");
+    value["sketches"][1]["plane"]["provenance"] = json!({
+        "kind": "generated",
+        "predecessorRefs": ["face_plate_end"]
+    });
+    let document: Document = serde_json::from_value(value.clone()).unwrap();
+    assert!(validate(&document).is_empty());
+
+    value["sketches"][1]["plane"]["face"] = json!("body_plate:face:5");
+    let unstable: Document = serde_json::from_value(value).unwrap();
+    assert!(validate(&unstable)
+        .iter()
+        .any(|issue| issue.code == "unstable_face_reference"));
+}
+
+#[test]
 fn canonical_encoding_sorts_object_keys_and_preserves_arrays() {
     let mut first = example_value("01-rectangle-extrude.jcad");
     first["metadata"] = json!({ "z": 1, "a": 2 });
@@ -165,6 +183,12 @@ fn canonical_encoding_sorts_object_keys_and_preserves_arrays() {
             "edges": ["edge_plate_front"],
             "radius": 1,
             "dependsOn": ["feat_base_extrude"],
+            "selectionProvenance": {
+                "mode": "face_boundary",
+                "seedEdge": "edge_plate_front",
+                "adjacentFace": "face_plate_start",
+                "boundaryWires": [{ "role": "outer", "edges": ["edge_plate_front"] }]
+            },
             "topology": {
                 "faces": [{
                     "id": "face_round",
@@ -191,6 +215,17 @@ fn canonical_encoding_sorts_object_keys_and_preserves_arrays() {
         }),
     ]);
     from_str(&serde_json::to_string(&modified).unwrap()).unwrap();
+
+    let mut invalid_boundary = modified.clone();
+    invalid_boundary["features"][1]["selectionProvenance"]["boundaryWires"] = json!([
+        { "role": "outer", "edges": ["edge_plate_front"] },
+        { "role": "hole", "edges": ["edge_plate_front"] }
+    ]);
+    let error = from_str(&serde_json::to_string(&invalid_boundary).unwrap()).unwrap_err();
+    let Error::Validation(issues) = error else {
+        panic!("expected boundary validation error");
+    };
+    assert!(issues.iter().any(|issue| issue.code == "duplicate_boundary_edge"));
 
     let mut missing_lineage = modified;
     missing_lineage["features"][1]["topology"]["faces"][0]["predecessorRefs"] = json!([]);

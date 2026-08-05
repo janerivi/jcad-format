@@ -72,9 +72,15 @@ export interface JcadFacePlaneRef {
   feature: string;
   body: string;
   face: string;
+  provenance?: JcadGeneratedFaceProvenance;
   orientation?: "aligned" | "reversed";
   offset?: JcadNumber;
   frame?: JcadPlaneFrame;
+}
+
+export interface JcadGeneratedFaceProvenance {
+  kind: "generated";
+  predecessorRefs?: readonly string[];
 }
 
 export type JcadSketchPlane = DatumPlane | JcadWorldPlaneRef | JcadFacePlaneRef;
@@ -189,7 +195,7 @@ export type JcadProfile = JcadClosedLoopProfile | JcadCircleProfile | JcadRegion
 export interface JcadFaceTopology {
   id: string;
   name?: string;
-  role?: "start_cap" | "end_cap" | "side" | "cut_wall" | "blend" | "chamfer" | "unknown";
+  role?: "start_cap" | "end_cap" | "side" | "cut_wall" | "blend" | "chamfer" | "result" | "unknown";
   profileEdge?: string;
   sourceRegion?: string;
   wireRole?: "outer" | "hole";
@@ -202,7 +208,7 @@ export interface JcadFaceTopology {
 export interface JcadEdgeTopology {
   id: string;
   name?: string;
-  role?: "start" | "end" | "lateral" | "circular_start" | "circular_end" | "blend" | "chamfer" | "unknown";
+  role?: "start" | "end" | "lateral" | "circular_start" | "circular_end" | "blend" | "chamfer" | "result" | "unknown";
   profileEdge?: string;
   profileVertex?: string;
   sourceRegion?: string;
@@ -221,9 +227,19 @@ export interface JcadFeatureTopology {
   edges?: JcadEdgeTopology[];
 }
 
+export interface JcadFaceBoundaryWireSelection {
+  role: "outer" | "hole";
+  edges: string[];
+}
+
 export type JcadSelectionProvenance =
   | { mode: "individual" | "tangent_chain"; seedEdge?: string; adjacentFace?: string }
-  | { mode: "face_boundary"; seedEdge?: string; adjacentFace: string };
+  | {
+      mode: "face_boundary";
+      seedEdge?: string;
+      adjacentFace: string;
+      boundaryWires?: JcadFaceBoundaryWireSelection[];
+    };
 
 interface JcadFeatureBase {
   id: string;

@@ -379,7 +379,7 @@
           "description": "Optional user-facing face name for selection trees and sketch-plane prompts."
         },
         "role": {
-          "enum": ["start_cap", "end_cap", "side", "cut_wall", "blend", "chamfer", "unknown"],
+          "enum": ["start_cap", "end_cap", "side", "cut_wall", "blend", "chamfer", "result", "unknown"],
           "description": "Producer-local semantic role. Stable ids, not roles, are the durable reference."
         },
         "profileEdge": {
@@ -433,7 +433,7 @@
           "minLength": 1
         },
         "role": {
-          "enum": ["start", "end", "lateral", "circular_start", "circular_end", "blend", "chamfer", "unknown"],
+          "enum": ["start", "end", "lateral", "circular_start", "circular_end", "blend", "chamfer", "result", "unknown"],
           "description": "Producer-local semantic role. Stable ids and lineage, not roles or triangle indices, are the durable reference."
         },
         "profileEdge": {
@@ -517,6 +517,21 @@
         }
       ]
     },
+    "faceBoundaryWireSelection": {
+      "type": "object",
+      "required": ["role", "edges"],
+      "additionalProperties": false,
+      "properties": {
+        "role": { "enum": ["outer", "hole"] },
+        "edges": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "Ordered exact semantic edge ids around this face-relative wire."
+        }
+      }
+    },
     "selectionProvenance": {
       "type": "object",
       "required": ["mode"],
@@ -534,6 +549,12 @@
           "type": "string",
           "minLength": 1,
           "description": "Face boundary used to disambiguate a full-loop selection."
+        },
+        "boundaryWires": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/faceBoundaryWireSelection" },
+          "minItems": 1,
+          "description": "Exact outer and hole wires selected on adjacentFace. Omitted only by older producers."
         }
       },
       "allOf": [
@@ -543,6 +564,10 @@
             "required": ["mode"]
           },
           "then": { "required": ["adjacentFace"] }
+        },
+        {
+          "if": { "required": ["boundaryWires"] },
+          "then": { "properties": { "mode": { "const": "face_boundary" } } }
         }
       ]
     },

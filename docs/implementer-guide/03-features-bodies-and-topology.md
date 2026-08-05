@@ -57,8 +57,10 @@ Consumers must resolve this identity through kernel topology lineage, never thro
 tessellation order, triangle normals, or kernel face enumeration.
 
 Optional `selectionProvenance` records `individual`, `face_boundary`, or
-`tangent_chain` selection. Face-boundary mode requires `adjacentFace`. Provenance
-explains how selection was made; the ordered `edges` list remains authoritative.
+`tangent_chain` selection. Face-boundary mode requires `adjacentFace` and may carry
+exact `boundaryWires`: one `outer` wire plus any `hole` wires. Every selected edge
+must occur exactly once across those wires. Provenance explains how selection was
+made; the ordered `edges` list remains authoritative.
 
 ## Semantic topology
 
@@ -67,7 +69,8 @@ tessellation indices or opaque runtime handles.
 
 Face records require `id` and may include `name`, `role`, `profileEdge`,
 `predecessorRefs`, and `description`. Roles are `start_cap`, `end_cap`, `side`,
-`cut_wall`, `blend`, `chamfer`, and `unknown`. Blend/chamfer faces require one or
+`cut_wall`, `blend`, `chamfer`, `result`, and `unknown`. `result` records
+materialize exact generated topology selected by a downstream feature. Blend/chamfer faces require one or
 more predecessor references so aggregate analytic transitions retain complete lineage.
 
 Edge records require `id` and one or two unique `adjacentFaces`. Optional fields are

@@ -195,11 +195,26 @@ pub enum StructuredPlane {
         body: String,
         face: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
+        provenance: Option<GeneratedFaceProvenance>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
         orientation: Option<PlaneOrientation>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         offset: Option<NumberValue>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         frame: Option<PlaneFrame>,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub enum GeneratedFaceProvenance {
+    Generated {
+        #[serde(
+            rename = "predecessorRefs",
+            default,
+            skip_serializing_if = "Vec::is_empty"
+        )]
+        predecessor_refs: Vec<String>,
     },
 }
 
@@ -665,6 +680,19 @@ pub struct SelectionProvenance {
         skip_serializing_if = "Option::is_none"
     )]
     pub adjacent_face: Option<String>,
+    #[serde(
+        rename = "boundaryWires",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub boundary_wires: Option<Vec<FaceBoundaryWireSelection>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FaceBoundaryWireSelection {
+    pub role: WireRole,
+    pub edges: Vec<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -737,6 +765,7 @@ pub enum FaceRole {
     CutWall,
     Blend,
     Chamfer,
+    Result,
     Unknown,
 }
 
@@ -810,6 +839,7 @@ pub enum EdgeRole {
     CircularEnd,
     Blend,
     Chamfer,
+    Result,
     Unknown,
 }
 

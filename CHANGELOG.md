@@ -5,7 +5,7 @@ and helper package versions are separate; see [`docs/VERSIONING.md`](docs/VERSIO
 
 ## Unreleased
 
-- No released changes yet.
+- Added exact outer/hole wire provenance for face-boundary fillet and chamfer selections.
 
 ## 0.1.0-alpha.0 - 2026-08-02
 

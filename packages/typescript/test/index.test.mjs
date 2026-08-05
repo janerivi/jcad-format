@@ -244,6 +244,116 @@ test("repairable topology validation preserves source for core diagnostics", asy
   assert.equal(parseJcadJson(JSON.stringify(document), { repairableTopology: true }).sketches[1].plane.face, "face_removed_by_upstream_edit");
 });
 
+test("exact result topology is a durable downstream feature reference", async () => {
+  const document = await example("01-rectangle-extrude.jcad");
+  const owner = document.features[0];
+  const body = owner.resultBody;
+  const faces = [`${owner.id}:result-face:1`, `${owner.id}:result-face:2`];
+  const edge = `${owner.id}:result-edge:1`;
+  owner.topology.faces ??= [];
+  owner.topology.edges ??= [];
+  owner.topology.faces.push(...faces.map((id) => ({ id, role: "result", resultBody: body })));
+  owner.topology.edges.push({
+    id: edge,
+    role: "result",
+    resultBody: body,
+    curveKind: "line",
+    adjacentFaces: faces,
+  });
+  document.parameters.result_edge_radius = { name: "Result Edge Radius", value: 0.25, unit: "mm" };
+  document.features.push({
+    id: "feat_result_edge_fillet",
+    type: "fillet",
+    targetBody: body,
+    edges: [edge],
+    radius: { param: "result_edge_radius" },
+    resultBody: body,
+    dependsOn: [owner.id],
+    topology: {
+      faces: [{ id: "face_result_edge_blend", role: "blend", predecessorRefs: [edge] }],
+      edges: [],
+    },
+  });
+
+  assert.equal(validateJcad(document).valid, true, JSON.stringify(validateJcad(document).issues));
+  const reopened = decodeJcad(encodeJcad(document));
+  assert.equal(reopened.features[0].topology.edges.at(-1).role, "result");
+  assert.deepEqual(reopened.features.at(-1).edges, [edge]);
+});
+
+test("face-boundary provenance preserves exact outer and hole wires", async () => {
+  const document = await example("01-rectangle-extrude.jcad");
+  const owner = document.features[0];
+  const body = owner.resultBody;
+  const face = `${owner.id}:result-face:annulus`;
+  const outer = `${owner.id}:result-edge:outer`;
+  const hole = `${owner.id}:result-edge:hole`;
+  owner.topology.faces ??= [];
+  owner.topology.edges ??= [];
+  owner.topology.faces.push({ id: face, role: "result", resultBody: body });
+  owner.topology.edges.push(
+    { id: outer, role: "result", resultBody: body, curveKind: "circle", adjacentFaces: [face] },
+    { id: hole, role: "result", resultBody: body, curveKind: "circle", adjacentFaces: [face] },
+  );
+  document.parameters.annular_fillet_radius = { name: "Annular Fillet Radius", value: 0.25, unit: "mm" };
+  document.features.push({
+    id: "feat_annular_boundary_fillet",
+    type: "fillet",
+    targetBody: body,
+    edges: [outer, hole],
+    radius: { param: "annular_fillet_radius" },
+    resultBody: body,
+    dependsOn: [owner.id],
+    selectionProvenance: {
+      mode: "face_boundary",
+      seedEdge: outer,
+      adjacentFace: face,
+      boundaryWires: [
+        { role: "outer", edges: [outer] },
+        { role: "hole", edges: [hole] },
+      ],
+    },
+    topology: {
+      faces: [
+        { id: "face_annular_outer_blend", role: "blend", sourceRegion: `${face}:outer:0`, wireRole: "outer", predecessorRefs: [outer] },
+        { id: "face_annular_hole_blend", role: "blend", sourceRegion: `${face}:hole:0`, wireRole: "hole", predecessorRefs: [hole] },
+      ],
+      edges: [],
+    },
+  });
+
+  assert.equal(validateJcad(document).valid, true, JSON.stringify(validateJcad(document).issues));
+  const reopened = decodeJcad(encodeJcad(document));
+  assert.deepEqual(reopened.features.at(-1).selectionProvenance.boundaryWires, [
+    { role: "outer", edges: [outer] },
+    { role: "hole", edges: [hole] },
+  ]);
+
+  reopened.features.at(-1).selectionProvenance.boundaryWires[1].edges = [outer];
+  const invalid = validateJcad(reopened);
+  assert.equal(invalid.issues.some((issue) => issue.code === "duplicate_boundary_edge"), true);
+  assert.equal(invalid.issues.some((issue) => issue.code === "boundary_edge_unclassified"), true);
+});
+
+test("generated semantic face provenance supports exact face-plane sketches without admitting renderer ids", async () => {
+  const document = await example("03-face-sketch-cut.jcad");
+  document.sketches[1].plane.face = "face_exact_generated_1";
+  document.sketches[1].plane.provenance = {
+    kind: "generated",
+    predecessorRefs: ["face_plate_end"],
+  };
+
+  assert.equal(validateJcadSchema(document).valid, true);
+  assert.equal(validateJcad(document).valid, true);
+  assert.deepEqual(decodeJcad(encodeJcad(document)).sketches[1].plane.provenance, {
+    kind: "generated",
+    predecessorRefs: ["face_plate_end"],
+  });
+
+  document.sketches[1].plane.face = "body_plate:face:5";
+  assert.equal(validateJcad(document).issues.some((issue) => issue.code === "unstable_face_reference"), true);
+});
+
 async function example(name) {
   return JSON.parse(await readFile(path.join(examplesRoot, name), "utf8"));
 }
