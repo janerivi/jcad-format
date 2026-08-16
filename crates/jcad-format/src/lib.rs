@@ -1,10 +1,12 @@
 mod model;
+mod sketch_datums;
 mod validation;
 
 use std::error::Error as StdError;
 use std::fmt;
 
 pub use model::*;
+pub use sketch_datums::*;
 pub use validation::{validate, validate_with_options, ValidationIssue, ValidationOptions};
 
 pub const JCAD_FORMAT: &str = "jcad";

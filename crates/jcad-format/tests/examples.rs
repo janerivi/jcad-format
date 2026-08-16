@@ -3,7 +3,8 @@ use std::path::{Path, PathBuf};
 
 use jcad_format::{
     from_slice, from_str, to_canonical_string, to_string, validate, validate_with_options,
-    Document, Error, Format, ValidationOptions, Version,
+    Document, Error, Format, ValidationOptions, Version, SKETCH_ORIGIN_ID, SKETCH_X_AXIS_ID,
+    SKETCH_Y_AXIS_ID,
 };
 use serde_json::{json, Value};
 
@@ -93,6 +94,45 @@ fn wrong_entity_type_is_reported() {
         panic!("expected validation error");
     };
     assert!(issues.iter().any(|issue| issue.code == "wrong_entity_type"));
+}
+
+#[test]
+fn constraints_resolve_implicit_sketch_datums_without_exposing_profile_geometry() {
+    let mut value = example_value("01-rectangle-extrude.jcad");
+    let constraints = value["sketches"][0]["constraints"].as_array_mut().unwrap();
+    constraints.push(json!({ "type": "coincident", "a": "p0", "b": SKETCH_ORIGIN_ID }));
+    constraints.push(json!({ "type": "point_on_line", "point": "p1", "line": SKETCH_X_AXIS_ID }));
+    constraints.push(
+        json!({ "type": "point_line_distance", "point": "p2", "line": SKETCH_Y_AXIS_ID, "d": 40 }),
+    );
+    let document: Document = serde_json::from_value(value.clone()).unwrap();
+    assert!(validate(&document).is_empty());
+
+    let mut wrong_type = value.clone();
+    wrong_type["sketches"][0]["constraints"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({ "type": "coincident", "a": "p0", "b": SKETCH_X_AXIS_ID }));
+    let wrong_type: Document = serde_json::from_value(wrong_type).unwrap();
+    assert!(validate(&wrong_type)
+        .iter()
+        .any(|issue| issue.code == "wrong_entity_type"));
+
+    let mut collision = value.clone();
+    collision["sketches"][0]["entities"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({ "id": SKETCH_ORIGIN_ID, "type": "point", "x": 0, "y": 0 }));
+    let collision: Document = serde_json::from_value(collision).unwrap();
+    assert!(validate(&collision)
+        .iter()
+        .any(|issue| issue.code == "reserved_entity_id"));
+
+    value["features"][0]["profile"]["edges"][0] = json!(SKETCH_X_AXIS_ID);
+    let profile: Document = serde_json::from_value(value).unwrap();
+    assert!(validate(&profile)
+        .iter()
+        .any(|issue| issue.code == "missing_entity"));
 }
 
 #[test]

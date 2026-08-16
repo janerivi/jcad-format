@@ -167,7 +167,7 @@
 
     "entityId": {
       "type": "string",
-      "description": "References the \"id\" of an entity declared in this sketch's \"entities\" array.",
+      "description": "References the id of an authored entity in this sketch. Constraint fields may also reference the implicit local datum point/lines datum:sketch:origin, datum:sketch:x-axis, and datum:sketch:y-axis. The local X/Y axes follow the sketch frame U/V basis. The datum:sketch: namespace is reserved and must not be used by authored entities.",
       "minLength": 1
     },
 

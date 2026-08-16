@@ -53,6 +53,20 @@ Build an id map, reject duplicates, then resolve typed references.
 Each entity may have `name` and `construction`. Construction geometry remains
 referenceable but should not create material profiles unless a later contract permits it.
 
+Every sketch also has three implicit, fixed datum references. They are not serialized in
+`entities`, but constraint fields may reference them by stable id:
+
+| Datum | Id | Constraint entity type |
+| --- | --- | --- |
+| Origin | `datum:sketch:origin` | `point` at local `(0, 0)` |
+| Local X axis | `datum:sketch:x-axis` | `line` along the frame U basis |
+| Local Y axis | `datum:sketch:y-axis` | `line` along the frame V basis |
+
+The entire `datum:sketch:` namespace is reserved for format-defined references. Reject
+authored entities that use it. Datum references are available only where the constraint
+catalog expects a compatible point or line; profile and feature references still resolve
+only authored entities.
+
 ## Dimensions and expressions
 
 A dimension is one of:

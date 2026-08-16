@@ -1,8 +1,10 @@
 use std::collections::{HashMap, HashSet};
 
 use crate::{
-    Constraint, Document, Entity, EntityKind, Feature, NumberValue, Operation, Profile,
-    RevolveAxis, RevolveExtent, SelectionMode, Sketch, SketchPlane, StructuredPlane, WireRole,
+    is_reserved_sketch_datum_id, sketch_datum_entity_kind, Constraint, Document, Entity,
+    EntityKind, Feature, NumberValue, Operation, Profile, RevolveAxis, RevolveExtent,
+    SelectionMode, Sketch, SketchPlane, StructuredPlane, WireRole, SKETCH_ORIGIN_ID,
+    SKETCH_X_AXIS_ID, SKETCH_Y_AXIS_ID,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -166,6 +168,18 @@ fn validate_sketch(
     let mut entities = HashMap::new();
     for (entity_index, entity) in sketch.entities.iter().enumerate() {
         let entity_path = format!("{path}/entities/{entity_index}");
+        if is_reserved_sketch_datum_id(entity.id()) {
+            issue(
+                issues,
+                "reserved_entity_id",
+                format!("{entity_path}/id"),
+                format!(
+                    "Entity id {:?} is reserved for implicit sketch datum geometry.",
+                    entity.id()
+                ),
+                &[&sketch.id, entity.id()],
+            );
+        }
         if entities.insert(entity.id(), entity.kind()).is_some() {
             issue(
                 issues,
@@ -249,6 +263,14 @@ fn validate_constraint(
     parameters: &HashSet<&str>,
     issues: &mut Vec<ValidationIssue>,
 ) {
+    let mut constraint_entities = entities.clone();
+    for id in [SKETCH_ORIGIN_ID, SKETCH_X_AXIS_ID, SKETCH_Y_AXIS_ID] {
+        constraint_entities
+            .entry(id)
+            .or_insert_with(|| sketch_datum_entity_kind(id).expect("known sketch datum id"));
+    }
+    let entities = &constraint_entities;
+
     match constraint {
         Constraint::Coincident { a, b } => {
             require_entity(

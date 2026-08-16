@@ -8,6 +8,9 @@ import {
   JCAD_FORMAT,
   JCAD_VERSION,
   JcadError,
+  SKETCH_ORIGIN_ID,
+  SKETCH_X_AXIS_ID,
+  SKETCH_Y_AXIS_ID,
   canonicalizeJcad,
   decodeJcad,
   encodeJcad,
@@ -63,6 +66,28 @@ test("typed entity references are checked", async () => {
   const result = validateJcad(document);
   assert.equal(result.valid, false);
   assert.equal(result.issues.some((issue) => issue.code === "wrong_entity_type"), true);
+});
+
+test("constraints resolve implicit sketch origin and axes without exposing them as profile geometry", async () => {
+  const document = await example("01-rectangle-extrude.jcad");
+  document.sketches[0].constraints.push(
+    { type: "coincident", a: "p0", b: SKETCH_ORIGIN_ID },
+    { type: "point_on_line", point: "p1", line: SKETCH_X_AXIS_ID },
+    { type: "point_line_distance", point: "p2", line: SKETCH_Y_AXIS_ID, d: 40 },
+  );
+  assert.equal(validateJcad(document).valid, true);
+
+  const wrongType = structuredClone(document);
+  wrongType.sketches[0].constraints.push({ type: "coincident", a: "p0", b: SKETCH_X_AXIS_ID });
+  assert.equal(validateJcad(wrongType).issues.some((issue) => issue.code === "wrong_entity_type"), true);
+
+  const collision = structuredClone(document);
+  collision.sketches[0].entities.push({ id: SKETCH_ORIGIN_ID, type: "point", x: 0, y: 0 });
+  assert.equal(validateJcad(collision).issues.some((issue) => issue.code === "reserved_entity_id"), true);
+
+  const profile = structuredClone(document);
+  profile.features[0].profile.edges[0] = SKETCH_X_AXIS_ID;
+  assert.equal(validateJcad(profile).issues.some((issue) => issue.code === "missing_entity"), true);
 });
 
 test("closed schema objects reject unknown fields", async () => {

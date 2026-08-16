@@ -1,6 +1,7 @@
 import { Ajv2020, type ErrorObject } from "ajv/dist/2020.js";
 
 import { JCAD_PART_SCHEMA, JCAD_SKETCH_SCHEMA } from "./generated-schemas.js";
+import { isReservedSketchDatumId, sketchDatumEntityType } from "./sketch-datums.js";
 import type {
   JcadConstraint,
   JcadDocument,
@@ -72,6 +73,9 @@ export function validateJcadReferences(document: JcadDocument, options: JcadVali
     const entities = new Map<string, JcadEntity>();
     for (const [entityIndex, entity] of sketch.entities.entries()) {
       const path = `${sketchPath}/entities/${entityIndex}`;
+      if (isReservedSketchDatumId(entity.id)) {
+        addIssue(issues, "reserved_entity_id", `${path}/id`, `Entity id ${quoted(entity.id)} is reserved for implicit sketch datum geometry.`, [sketch.id, entity.id]);
+      }
       if (entities.has(entity.id)) {
         addIssue(issues, "duplicate_id", `${path}/id`, `Duplicate entity id ${quoted(entity.id)} in sketch ${quoted(sketch.id)}.`, [sketch.id, entity.id]);
       } else {
@@ -160,55 +164,55 @@ function validateConstraint(
   switch (constraint.type) {
     case "coincident":
     case "distance":
-      requireEntity(constraint.a, "point", `${path}/a`, entities, issues);
-      requireEntity(constraint.b, "point", `${path}/b`, entities, issues);
+      requireConstraintEntity(constraint.a, "point", `${path}/a`, entities, issues);
+      requireConstraintEntity(constraint.b, "point", `${path}/b`, entities, issues);
       if (constraint.type === "distance") validateNumberRef(constraint.d, `${path}/d`, parameters, issues);
       break;
     case "fixed":
-      requireEntity(constraint.point, "point", `${path}/point`, entities, issues);
+      requireConstraintEntity(constraint.point, "point", `${path}/point`, entities, issues);
       break;
     case "horizontal":
     case "vertical":
-      requireEntity(constraint.line, "line", `${path}/line`, entities, issues);
+      requireConstraintEntity(constraint.line, "line", `${path}/line`, entities, issues);
       break;
     case "radius":
-      requireEntity(constraint.circle, ["circle", "arc"], `${path}/circle`, entities, issues);
+      requireConstraintEntity(constraint.circle, ["circle", "arc"], `${path}/circle`, entities, issues);
       validateNumberRef(constraint.r, `${path}/r`, parameters, issues);
       break;
     case "diameter":
-      requireEntity(constraint.circle, ["circle", "arc"], `${path}/circle`, entities, issues);
+      requireConstraintEntity(constraint.circle, ["circle", "arc"], `${path}/circle`, entities, issues);
       validateNumberRef(constraint.d, `${path}/d`, parameters, issues);
       break;
     case "parallel":
     case "perpendicular":
     case "line_coincident":
     case "equal_length":
-      requireEntity(constraint.a, "line", `${path}/a`, entities, issues);
-      requireEntity(constraint.b, "line", `${path}/b`, entities, issues);
+      requireConstraintEntity(constraint.a, "line", `${path}/a`, entities, issues);
+      requireConstraintEntity(constraint.b, "line", `${path}/b`, entities, issues);
       break;
     case "angle":
-      requireEntity(constraint.a, "line", `${path}/a`, entities, issues);
-      requireEntity(constraint.b, "line", `${path}/b`, entities, issues);
+      requireConstraintEntity(constraint.a, "line", `${path}/a`, entities, issues);
+      requireConstraintEntity(constraint.b, "line", `${path}/b`, entities, issues);
       validateNumberRef(constraint.deg, `${path}/deg`, parameters, issues);
       break;
     case "point_on_line":
     case "midpoint":
-      requireEntity(constraint.point, "point", `${path}/point`, entities, issues);
-      requireEntity(constraint.line, "line", `${path}/line`, entities, issues);
+      requireConstraintEntity(constraint.point, "point", `${path}/point`, entities, issues);
+      requireConstraintEntity(constraint.line, "line", `${path}/line`, entities, issues);
       break;
     case "point_line_distance":
-      requireEntity(constraint.point, "point", `${path}/point`, entities, issues);
-      requireEntity(constraint.line, "line", `${path}/line`, entities, issues);
+      requireConstraintEntity(constraint.point, "point", `${path}/point`, entities, issues);
+      requireConstraintEntity(constraint.line, "line", `${path}/line`, entities, issues);
       validateNumberRef(constraint.d, `${path}/d`, parameters, issues);
       break;
     case "equal_radius":
     case "concentric":
-      requireEntity(constraint.a, ["circle", "arc"], `${path}/a`, entities, issues);
-      requireEntity(constraint.b, ["circle", "arc"], `${path}/b`, entities, issues);
+      requireConstraintEntity(constraint.a, ["circle", "arc"], `${path}/a`, entities, issues);
+      requireConstraintEntity(constraint.b, ["circle", "arc"], `${path}/b`, entities, issues);
       break;
     case "point_on_circle":
-      requireEntity(constraint.point, "point", `${path}/point`, entities, issues);
-      requireEntity(constraint.circle, ["circle", "arc"], `${path}/circle`, entities, issues);
+      requireConstraintEntity(constraint.point, "point", `${path}/point`, entities, issues);
+      requireConstraintEntity(constraint.circle, ["circle", "arc"], `${path}/circle`, entities, issues);
       break;
   }
 }
@@ -574,6 +578,23 @@ function requireEntity(
     addIssue(issues, "missing_entity", path, `Unknown entity ${quoted(id)}.`, [id]);
   } else if (!expectedTypes.includes(entity.type)) {
     addIssue(issues, "wrong_entity_type", path, `Entity ${quoted(id)} has type ${quoted(entity.type)}; expected ${expectedTypes.map(quoted).join(" or ")}.`, [id]);
+  }
+}
+
+function requireConstraintEntity(
+  id: string,
+  expected: JcadEntity["type"] | JcadEntity["type"][],
+  path: string,
+  entities: Map<string, JcadEntity>,
+  issues: JcadValidationIssue[],
+): void {
+  const entity = entities.get(id);
+  const actualType = entity?.type ?? sketchDatumEntityType(id);
+  const expectedTypes = Array.isArray(expected) ? expected : [expected];
+  if (actualType === undefined) {
+    addIssue(issues, "missing_entity", path, `Unknown entity ${quoted(id)}.`, [id]);
+  } else if (!expectedTypes.includes(actualType)) {
+    addIssue(issues, "wrong_entity_type", path, `Entity ${quoted(id)} has type ${quoted(actualType)}; expected ${expectedTypes.map(quoted).join(" or ")}.`, [id]);
   }
 }
 

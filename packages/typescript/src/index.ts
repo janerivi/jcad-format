@@ -16,6 +16,15 @@ export {
   type JcadValidationResult,
   type JcadValidationStage,
 } from "./validation.js";
+export {
+  SKETCH_DATUM_NAMESPACE,
+  SKETCH_ORIGIN_ID,
+  SKETCH_X_AXIS_ID,
+  SKETCH_Y_AXIS_ID,
+  isReservedSketchDatumId,
+  sketchDatumEntityType,
+  type JcadSketchDatumId,
+} from "./sketch-datums.js";
 export * from "./types.js";
 
 export const JCAD_FORMAT = "jcad" as const;
